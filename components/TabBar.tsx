@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { t } from "@/lib/i18n";
 import type { Lang } from "@/lib/schemas";
 
@@ -65,37 +66,52 @@ function CheckIcon() {
 }
 
 export function TabBar({ active, lang, variant, onNotice }: TabBarProps) {
-  const items: { id: NavTab; label: string; icon: React.ReactNode }[] = [
-    { id: "sell", label: t("tab.sell", lang), icon: <SellIcon /> },
-    { id: "prices", label: t("tab.prices", lang), icon: <PricesIcon /> },
+  const items: { id: NavTab; href?: string; label: string; icon: React.ReactNode }[] = [
+    { id: "sell", href: "/", label: t("tab.sell", lang), icon: <SellIcon /> },
+    { id: "prices", href: "/prices", label: t("tab.prices", lang), icon: <PricesIcon /> },
     { id: "check", label: t("tab.check", lang), icon: <CheckIcon /> },
   ];
 
-  const handleTabClick = (id: NavTab) => {
-    if (id === "sell") return;
+  const handleUpcoming = () => {
     onNotice(
       lang === "hi"
-        ? "यह स्क्रीन अगले चरण में खुलेगी। अभी आप मंडी भाव और पर्ची देख सकते हैं।"
-        : "This tab opens in a later phase. Sell ranking and slip are ready now.",
+        ? "माल जाँच (फोटो ग्रेड) अगले चरण में खुलेगी।"
+        : "Photo produce check opens in Phase 5.",
     );
   };
 
   if (variant === "desktop") {
     return (
-      <nav aria-label={lang === "hi" ? "मुख्य मेनू" : "Primary navigation"} className="hidden min-[960px]:flex items-center gap-1">
+      <nav
+        aria-label={lang === "hi" ? "मुख्य मेनू" : "Primary navigation"}
+        className="hidden min-[960px]:flex items-center gap-1"
+      >
         {items.map((item) => {
           const isCurrent = item.id === active;
+          const cls = `flex min-h-[56px] items-center gap-2 border-b-4 px-4 text-[16px] ${
+            isCurrent
+              ? "border-soya font-bold text-ink"
+              : "border-transparent font-medium text-mitti hover:text-ink"
+          }`;
+          if (item.href) {
+            return (
+              <Link
+                key={item.id}
+                href={item.href}
+                aria-current={isCurrent ? "page" : undefined}
+                className={cls}
+              >
+                {item.icon}
+                <span>{item.label}</span>
+              </Link>
+            );
+          }
           return (
             <button
               key={item.id}
               type="button"
-              onClick={() => handleTabClick(item.id)}
-              aria-current={isCurrent ? "page" : undefined}
-              className={`flex min-h-[56px] items-center gap-2 border-b-4 px-4 text-[16px] ${
-                isCurrent
-                  ? "border-soya font-bold text-ink"
-                  : "border-transparent font-medium text-mitti hover:text-ink"
-              }`}
+              onClick={handleUpcoming}
+              className={cls}
             >
               {item.icon}
               <span>{item.label}</span>
@@ -113,17 +129,30 @@ export function TabBar({ active, lang, variant, onNotice }: TabBarProps) {
     >
       {items.map((item) => {
         const isCurrent = item.id === active;
+        const cls = `flex h-full flex-col items-center justify-center gap-0.5 border-t-4 text-[15px] ${
+          isCurrent
+            ? "border-soya font-bold text-ink"
+            : "border-transparent font-medium text-mitti"
+        }`;
+        if (item.href) {
+          return (
+            <Link
+              key={item.id}
+              href={item.href}
+              aria-current={isCurrent ? "page" : undefined}
+              className={cls}
+            >
+              {item.icon}
+              <span>{item.label}</span>
+            </Link>
+          );
+        }
         return (
           <button
             key={item.id}
             type="button"
-            onClick={() => handleTabClick(item.id)}
-            aria-current={isCurrent ? "page" : undefined}
-            className={`flex h-full flex-col items-center justify-center gap-0.5 border-t-4 text-[15px] ${
-              isCurrent
-                ? "border-soya font-bold text-ink"
-                : "border-transparent font-medium text-mitti"
-            }`}
+            onClick={handleUpcoming}
+            className={cls}
           >
             {item.icon}
             <span>{item.label}</span>

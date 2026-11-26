@@ -228,3 +228,50 @@ export const VoiceResponseSchema = z.object({
   is_demo: z.boolean(),
 });
 export type VoiceResponse = z.infer<typeof VoiceResponseSchema>;
+
+export const AdviceVerdictSchema = z.enum(["hold", "sell", "steady"]);
+export type AdviceVerdict = z.infer<typeof AdviceVerdictSchema>;
+
+export const AdviceRequestSchema = z.object({
+  crop: CropIdSchema,
+  mandi: z.string().min(1),
+  history: z.array(z.number().int().positive()).min(2).max(30),
+  qty: z.number().positive(),
+  lang: LangSchema.default("hi"),
+  storageRisk: z.boolean().optional(),
+});
+export type AdviceRequest = z.infer<typeof AdviceRequestSchema>;
+
+export const AdviceResponseSchema = z.object({
+  verdict: AdviceVerdictSchema,
+  text_hi: z.string(),
+  text_en: z.string(),
+  change_7d: z.number().int(),
+  pct_7d: z.number(),
+  vol_pct: z.number(),
+  as_of: z.string(),
+  is_demo: z.boolean(),
+});
+export type AdviceResponse = z.infer<typeof AdviceResponseSchema>;
+
+export const AlertDirectionSchema = z.enum(["at_or_above", "at_or_below"]);
+export type AlertDirection = z.infer<typeof AlertDirectionSchema>;
+
+export const AlertCreateSchema = z.object({
+  crop: CropIdSchema,
+  mandi: z.string().min(1),
+  target: z.coerce.number().int().positive().max(100000),
+  direction: AlertDirectionSchema.default("at_or_above"),
+  phone: z.string().trim().min(10).max(15).optional(),
+});
+export type AlertCreate = z.infer<typeof AlertCreateSchema>;
+
+export const AlertItemSchema = z.object({
+  id: z.string().min(1),
+  crop: CropIdSchema,
+  mandi: z.string().min(1),
+  target: z.number().int().positive(),
+  direction: AlertDirectionSchema,
+  active: z.boolean(),
+});
+export type AlertItem = z.infer<typeof AlertItemSchema>;

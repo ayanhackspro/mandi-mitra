@@ -164,15 +164,15 @@ function getHistoricalOffset(cropId: CropId, mandiIndex: number, daysAgo: number
   if (daysAgo === 0) return 0;
   const wave = ((daysAgo * 7 + mandiIndex * 3) % 5) - 2; // -2..+2
   if (cropId === "soy") {
-    // Gentle upward trend over 30 days (+~80 Rs/qtl toward today)
-    return -Math.round(daysAgo * 3) + wave * 6;
+    // Upward trend (~+70 Rs/qtl over 7 days -> >= +1.0% -> 'hold')
+    return -Math.round(daysAgo * 10) + wave * 5;
   }
   if (cropId === "wheat") {
-    // Mostly steady with +/- 15 Rs/qtl noise
-    return wave * 7;
+    // Mostly steady (+/- ~0.4% -> 'steady')
+    return wave * 5;
   }
-  // Gram: slight recent dip (-~45 Rs/qtl vs 2 weeks ago)
-  return Math.round(Math.min(daysAgo, 14) * 3) + wave * 8;
+  // Gram: recent dip (~-84 Rs/qtl over 7 days -> <= -1.0% -> 'sell')
+  return Math.round(Math.min(daysAgo, 14) * 12) + wave * 6;
 }
 
 /**

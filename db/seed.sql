@@ -90,9 +90,9 @@ calc as (
     b.base_fetched_at - (d.days_ago * interval '1 day') as fetched_at,
     greatest(500, bp.base_rs + case
       when d.days_ago = 0 then 0
-      when bp.crop_id = 'soy' then -(d.days_ago * 3) + (((d.days_ago * 7 + bp.mandi_idx * 3) % 5) - 2) * 6
-      when bp.crop_id = 'wheat' then (((d.days_ago * 7 + bp.mandi_idx * 3) % 5) - 2) * 7
-      else (least(d.days_ago, 14) * 3) + (((d.days_ago * 7 + bp.mandi_idx * 3) % 5) - 2) * 8
+      when bp.crop_id = 'soy' then -(d.days_ago * 10) + (((d.days_ago * 7 + bp.mandi_idx * 3) % 5) - 2) * 5
+      when bp.crop_id = 'wheat' then (((d.days_ago * 7 + bp.mandi_idx * 3) % 5) - 2) * 5
+      else (least(d.days_ago, 14) * 12) + (((d.days_ago * 7 + bp.mandi_idx * 3) % 5) - 2) * 6
     end) as modal_price_rs
   from bulletin b
   cross join days d

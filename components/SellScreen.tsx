@@ -3,15 +3,18 @@
 import { useEffect, useRef, useState } from "react";
 import { formatIstTimestamp, t } from "@/lib/i18n";
 import type {
+  AdviceResponse,
   Crop,
   CropId,
   Lang,
+  PricesResponse,
   RankResponse,
   Vehicle,
   VehicleId,
   Village,
   VoiceResponse,
 } from "@/lib/schemas";
+import { AdviceNote } from "./AdviceNote";
 import { Board } from "./Board";
 import { LedgerRow } from "./LedgerRow";
 import { Sheet } from "./Sheet";
@@ -21,6 +24,7 @@ import { VoiceButton } from "./VoiceButton";
 
 interface SellScreenProps {
   initialRank: RankResponse;
+  initialAdvice: AdviceResponse | null;
   crops: readonly Crop[];
   villages: readonly Village[];
   vehicles: readonly Vehicle[];
@@ -28,6 +32,7 @@ interface SellScreenProps {
 
 export function SellScreen({
   initialRank,
+  initialAdvice,
   crops,
   villages,
   vehicles,
@@ -38,6 +43,7 @@ export function SellScreen({
   const [villageId, setVillageId] = useState<string>(initialRank.village);
   const [vehicleId, setVehicleId] = useState<VehicleId>(initialRank.vehicle);
   const [rank, setRank] = useState<RankResponse>(initialRank);
+  const [advice, setAdvice] = useState<AdviceResponse | null>(initialAdvice);
   const [selectedMandiId, setSelectedMandiId] = useState<string | null>(
     initialRank.best?.mandi.id ?? null,
   );
@@ -49,6 +55,7 @@ export function SellScreen({
   const [revealKey, setRevealKey] = useState(0);
 
   const isFirstRender = useRef(true);
+  const isFirstAdviceRender = useRef(true);
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -148,6 +155,50 @@ export function SellScreen({
     rank.best ??
     rank.rows[0] ??
     null;
+
+  const targetAdviceMandi = selectedRow?.mandi.id ?? null;
+
+  useEffect(() => {
+    if (isFirstAdviceRender.current) {
+      isFirstAdviceRender.current = false;
+      return;
+    }
+    if (!targetAdviceMandi) return;
+
+    const controller = new AbortController();
+    const run = async () => {
+      try {
+        const pricesRes = await fetch(
+          `/api/prices?crop=${crop}&mandi=${targetAdviceMandi}&days=14`,
+          { signal: controller.signal },
+        );
+        if (!pricesRes.ok) return;
+        const pricesData = (await pricesRes.json()) as PricesResponse;
+        if (pricesData.series.length < 2) return;
+
+        const advRes = await fetch("/api/advice", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            crop,
+            mandi: targetAdviceMandi,
+            history: pricesData.series.map((s) => s.price),
+            qty,
+            lang,
+          }),
+          signal: controller.signal,
+        });
+        if (advRes.ok) {
+          setAdvice((await advRes.json()) as AdviceResponse);
+        }
+      } catch {
+        // Keep last advice on transient offline error
+      }
+    };
+    void run();
+
+    return () => controller.abort();
+  }, [crop, targetAdviceMandi, qty, lang]);
 
   const showNotice = (msg: string) => {
     setNoticeMsg(msg);
@@ -337,6 +388,8 @@ export function SellScreen({
                 </p>
               )}
             </section>
+
+            <AdviceNote advice={advice} lang={lang} />
 
             {rank.excluded.length > 0 && (
               <section
