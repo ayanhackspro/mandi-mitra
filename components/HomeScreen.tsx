@@ -24,12 +24,12 @@ interface HomeScreenProps {
   snapshots: Record<CropId, RankResponse>;
 }
 
-function ScaleIcon() {
+function ScaleIcon({ className = "h-6 w-6 text-board" }: { className?: string }) {
   return (
     <svg
       aria-hidden="true"
       viewBox="0 0 24 24"
-      className="h-6 w-6 text-board"
+      className={className}
       fill="none"
       stroke="currentColor"
       strokeWidth="2"
@@ -198,81 +198,6 @@ export function HomeScreen({
     );
     router.push(`/sell?${params.toString()}`);
   };
-
-  const features = [
-    {
-      href: `/sell?crop=${selectedCrop}&qty=40`,
-      icon: <ScaleIcon />,
-      title_hi: "भाड़ा घटाकर मंडी रैंकिंग",
-      title_en: "Net-in-hand mandi ranking",
-      body_hi:
-        "गाँव से दूरी और वाहन (ट्रॉली, पिकअप, ट्रक) के फेरों का भाड़ा घटाकर सही शुद्ध भाव।",
-      body_en:
-        "Subtracts round-trip transport and multi-trip vehicle costs from every mandi's modal price.",
-      action_hi: "अभी तुलना करें",
-      action_en: "Compare mandis",
-    },
-    {
-      href: "/sell",
-      icon: <VoiceFeatureIcon />,
-      title_hi: "बोलकर पूछें (हिंदी व हिंग्लिश)",
-      title_en: "Voice-first in Hindi and Hinglish",
-      body_hi:
-        '"चालीस क्विंटल सोयाबीन कहाँ बेचूँ" या "डेढ़ सौ क्विंटल गेहूँ" बोलें, संख्या अपने आप समझ आती है।',
-      body_en:
-        'Say "40 quintal soybean kahan bechun" — number words and quintal units resolve automatically.',
-      action_hi: "आवाज़ व कैलकुलेटर",
-      action_en: "Open voice & sell",
-    },
-    {
-      href: "/sell",
-      icon: <SlipIcon />,
-      title_hi: "WhatsApp अनुमान पर्ची",
-      title_en: "Shareable WhatsApp estimate slip",
-      body_hi:
-        "तौल पर्ची जैसा साफ़ हिसाब और PNG चित्र, जिसे परिवार या व्यापारी को एक टैप में भेजा जा सके।",
-      body_en:
-        "Weighbridge-style breakdown rendered as a crisp PNG slip ready to share on WhatsApp.",
-      action_hi: "पर्ची देखें",
-      action_en: "View estimate slip",
-    },
-    {
-      href: "/prices",
-      icon: <TrendIcon />,
-      title_hi: "14-दिन का रुख, सलाह और अलर्ट",
-      title_en: "14-day trend, note, and price alerts",
-      body_hi:
-        "पिछले 14 दिनों के भाव, सरल सलाह नोट और मनचाहा भाव आने पर सूचना पाने के लिए अलर्ट।",
-      body_en:
-        "14-day price line, plain-language hold/sell note, and target-price alert setter.",
-      action_hi: "भाव और अलर्ट खोलें",
-      action_en: "Open prices & alerts",
-    },
-    {
-      href: "/check",
-      icon: <CameraIcon />,
-      title_hi: "फोटो से माल की मोटी जाँच",
-      title_en: "Photo-based sample grade check",
-      body_hi:
-        "अनाज की फोटो से नमी, टूटे दाने और कचरे का अंदाज़ा, साथ ही धुंधली फोटो पर दोबारा लेने की सलाह।",
-      body_en:
-        "Advisory grade with moisture, broken grain, and foreign matter indicators plus retake guidance.",
-      action_hi: "माल जाँच खोलें",
-      action_en: "Check produce photo",
-    },
-    {
-      href: "/sell",
-      icon: <ShieldIcon />,
-      title_hi: "ईमानदार अनुमान और ऑफ़लाइन सहारा",
-      title_en: "Honest estimates and offline cache",
-      body_hi:
-        "धूप में 56px बड़े बटन, नेटवर्क न होने पर आख़िरी सहेजे गए भाव, और हर अनुमान पर स्पष्ट चेतावनी।",
-      body_en:
-        "Sunlight-safe 56px tap targets, cached offline prices, and explicit estimate labels.",
-      action_hi: "सेटअप देखें",
-      action_en: "Open settings",
-    },
-  ];
 
   return (
     <div className="min-h-screen bg-khet pb-24 text-ink min-[960px]:pb-14">
@@ -652,41 +577,303 @@ export function HomeScreen({
           </div>
         </section>
 
-        {/* 3. FEATURES: All Core Capabilities */}
+        {/* 3. FEATURES: Asymmetric Mandi Artifact Showcase */}
         <section
           aria-label={lang === "hi" ? "मुख्य सुविधाएँ" : "Features"}
-          className="border-t border-rekha pt-7"
+          className="border-t border-rekha pt-8"
         >
-          <h2
-            className="font-bold text-ink"
-            style={{ fontSize: "var(--title)" }}
-          >
-            {lang === "hi" ? "मुख्य सुविधाएँ" : "Key features"}
-          </h2>
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2
+              className="font-bold text-ink"
+              style={{ fontSize: "var(--title)" }}
+            >
+              {lang === "hi" ? "मुख्य सुविधाएँ" : "What is inside Mandi Mitra"}
+            </h2>
+            <span className="text-[15px] text-mitti">
+              {lang === "hi"
+                ? "हर स्क्रीन धूप में एक हाथ से चलाने के लिए बनी है"
+                : "Built for sunlight, one hand, and zero typing"}
+            </span>
+          </div>
 
-          <div className="mt-4 grid grid-cols-1 gap-x-8 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
-            {features.map((feat) => (
-              <Link
-                key={feat.title_en}
-                href={feat.href}
-                className="group flex min-h-[56px] flex-col justify-between border-b border-rekha py-4 transition-colors hover:bg-parchi/50"
-              >
-                <div>
-                  <div className="flex items-center gap-2.5">
-                    {feat.icon}
-                    <h3 className="text-[19px] font-bold text-ink">
-                      {lang === "hi" ? feat.title_hi : feat.title_en}
-                    </h3>
+          {/* Row 1: 7-col Deterministic Freight Engine + 5-col Hindi Voice Parser */}
+          <div className="mt-5 grid grid-cols-1 gap-5 min-[960px]:grid-cols-12">
+            <div className="flex flex-col justify-between rounded-[6px] bg-board p-6 text-chalk min-[960px]:col-span-7">
+              <div>
+                <div className="flex items-center gap-2.5">
+                  <ScaleIcon className="h-6 w-6 text-soya" />
+                  <h3 className="text-[21px] font-bold text-chalk">
+                    {lang === "hi"
+                      ? "भाड़ा घटाकर शुद्ध मंडी रैंकिंग"
+                      : "Deterministic net-in-hand ranking"}
+                  </h3>
+                </div>
+                <p className="mt-2 max-w-[52ch] text-[16px] leading-relaxed text-chalk/85">
+                  {lang === "hi"
+                    ? "आपके गाँव की दूरी, वाहन की क्षमता और आने-जाने के फेरों के हिसाब से पक्का भाड़ा घटता है।"
+                    : "Computes exact round-trip freight across vehicle capacities and optional local mandi deductions."}
+                </p>
+
+                <div className="mt-4 rounded-[4px] border border-chalk/20 bg-chalk/10 p-4">
+                  <div className="flex flex-wrap gap-2 text-[15px]">
+                    <span className="rounded-full border border-chalk/40 px-3 py-1 font-semibold text-chalk">
+                      {lang === "hi" ? "ट्रॉली 30 क्विंटल" : "Trolley 30 qtl"}
+                    </span>
+                    <span className="rounded-full border border-chalk/40 px-3 py-1 font-semibold text-chalk">
+                      {lang === "hi" ? "पिकअप 15 क्विंटल" : "Pickup 15 qtl"}
+                    </span>
+                    <span className="rounded-full border border-chalk/40 px-3 py-1 font-semibold text-chalk">
+                      {lang === "hi" ? "ट्रक 100 क्विंटल" : "Truck 100 qtl"}
+                    </span>
                   </div>
-                  <p className="mt-2 text-[16px] leading-relaxed text-mitti">
-                    {lang === "hi" ? feat.body_hi : feat.body_en}
+                  <div className="mt-3 flex flex-wrap items-baseline justify-between gap-2 border-t border-chalk/20 pt-3 text-[15px]">
+                    <span className="text-chalk/85">
+                      {lang === "hi"
+                        ? "40 क्विंटल (2 फेरे) उज्जैन:"
+                        : "40 qtl (2 trips) Ujjain:"}
+                    </span>
+                    <span className="num rounded-[4px] bg-soya px-2.5 py-0.5 text-[18px] text-ink">
+                      ₹4,870 − ₹67 = ₹4,803
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-5">
+                <Link
+                  href={`/sell?crop=${selectedCrop}&qty=40`}
+                  className="inline-flex min-h-[56px] items-center justify-center rounded-[14px] bg-chalk px-5 text-[17px] font-bold text-board transition-transform duration-75 active:scale-[0.98]"
+                >
+                  {lang === "hi"
+                    ? "भाड़ा व मंडी तुलना खोलें"
+                    : "Open freight & mandi rank"}
+                </Link>
+              </div>
+            </div>
+
+            <div className="flex flex-col justify-between rounded-[2px] border border-rekha border-t-[4px] border-t-soya bg-parchi p-6 min-[960px]:col-span-5">
+              <div>
+                <div className="flex items-center gap-2.5">
+                  <VoiceFeatureIcon />
+                  <h3 className="text-[21px] font-bold text-ink">
+                    {lang === "hi"
+                      ? "हिंदी व हिंग्लिश में बोलकर पूछें"
+                      : "Hindi & Hinglish voice query"}
+                  </h3>
+                </div>
+                <p className="mt-2 text-[16px] leading-relaxed text-mitti">
+                  {lang === "hi"
+                    ? "संख्या शब्द (डेढ़ सौ, दो सौ, चालीस) और टन/किलो अपने आप क्विंटल में बदलते हैं।"
+                    : "Converts spoken Hindi numbers and units straight into the same deterministic ranking path."}
+                </p>
+
+                <div className="mt-4 space-y-2.5 rounded-[4px] border border-rekha bg-khet/60 p-3.5">
+                  <p className="font-serif text-[17px] text-ink">
+                    “डेढ़ सौ क्विंटल सोयाबीन कहाँ बेचूँ”
+                  </p>
+                  <div className="flex flex-wrap gap-2 text-[15px] font-semibold">
+                    <span className="rounded-[4px] bg-parchi px-2.5 py-1 text-ink">
+                      {lang === "hi" ? "फसल: सोयाबीन" : "Crop: Soybean"}
+                    </span>
+                    <span className="num rounded-[4px] bg-soya px-2.5 py-1 text-[15px] text-ink">
+                      {lang === "hi" ? "150 क्विंटल" : "150 qtl"}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-5">
+                <Link
+                  href="/sell"
+                  className="inline-flex min-h-[56px] w-full items-center justify-center rounded-[14px] border-[1.5px] border-ink px-5 text-[17px] font-bold text-ink transition-transform duration-75 hover:bg-khet active:scale-[0.98]"
+                >
+                  {lang === "hi"
+                    ? "बोलकर पूछें आज़माएं"
+                    : "Try voice search"}
+                </Link>
+              </div>
+            </div>
+          </div>
+
+          {/* Row 2: 3 Artifact Modules (Slip PNG, 14-day SVG Trend + Advice, Photo Grade Bars) */}
+          <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="slip-perforated relative flex flex-col justify-between rounded-t-[2px] border border-rekha bg-parchi px-5 pt-5 pb-8">
+              <div>
+                <div className="flex items-center gap-2.5">
+                  <SlipIcon />
+                  <h3 className="text-[19px] font-bold text-ink">
+                    {lang === "hi"
+                      ? "WhatsApp अनुमान पर्ची"
+                      : "Shareable WhatsApp slip"}
+                  </h3>
+                </div>
+                <p className="mt-2 text-[15px] text-mitti">
+                  {lang === "hi"
+                    ? "तौल पर्ची जैसा PNG चित्र और साफ़ हिसाब जो एक टैप में साझा हो।"
+                    : "Renders the estimate slip as a crisp PNG image for WhatsApp."}
+                </p>
+
+                <div className="mt-4 border-t border-b border-rekha py-3 text-[15px]">
+                  <div className="flex items-baseline gap-2">
+                    <span className="shrink-0 font-semibold text-ink">
+                      {lang === "hi" ? "40 क्विंटल उज्जैन" : "40 qtl Ujjain"}
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className="flex-1 border-b-2 border-dotted border-rekha"
+                    />
+                    <span className="num shrink-0 text-[20px] text-ink">
+                      ₹1,92,128
+                    </span>
+                  </div>
+                  <p className="mt-1 text-[14px] text-mitti">
+                    {t("slip.disclaimer", lang)}
                   </p>
                 </div>
-                <span className="mt-3 text-[15px] font-bold text-board underline decoration-rekha underline-offset-4 group-hover:decoration-board">
-                  {lang === "hi" ? feat.action_hi : feat.action_en}
-                </span>
-              </Link>
-            ))}
+              </div>
+
+              <div className="mt-4">
+                <Link
+                  href="/sell"
+                  className="inline-flex min-h-[56px] w-full items-center justify-center rounded-[14px] bg-board px-4 text-[16px] font-bold text-chalk transition-transform duration-75 active:scale-[0.98]"
+                >
+                  {lang === "hi" ? "अनुमान पर्ची खोलें" : "Open estimate slip"}
+                </Link>
+              </div>
+            </div>
+
+            <div className="flex flex-col justify-between rounded-[2px] border border-rekha bg-parchi p-5">
+              <div>
+                <div className="flex items-center gap-2.5">
+                  <TrendIcon />
+                  <h3 className="text-[19px] font-bold text-ink">
+                    {lang === "hi"
+                      ? "14-दिन भाव, सलाह और अलर्ट"
+                      : "14-day trend & alerts"}
+                  </h3>
+                </div>
+                <p className="mt-2 text-[15px] text-mitti">
+                  {lang === "hi"
+                    ? "रोकें या बेचें की सरल सलाह और मनचाहे भाव पर अलर्ट।"
+                    : "Plain hold/sell note plus target price alert setter."}
+                </p>
+
+                <div className="mt-4 rounded-[4px] border border-rekha bg-khet/45 p-3">
+                  <svg
+                    viewBox="0 0 220 56"
+                    className="h-14 w-full"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M 8 44 L 42 40 L 76 37 L 110 30 L 144 26 L 178 18 L 210 12"
+                      fill="none"
+                      stroke="#1B2B23"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                    />
+                    <circle
+                      cx="210"
+                      cy="12"
+                      r="5"
+                      fill="#F2B705"
+                      stroke="#1B2B23"
+                      strokeWidth="2"
+                    />
+                  </svg>
+                  <p className="mt-1 border-l-[3px] border-l-hara pl-2 font-serif text-[15px] text-ink">
+                    {lang === "hi"
+                      ? "सात दिन में भाव बढ़ा है, पर यह अनुमान है।"
+                      : "Up over 7 days — this is an estimate."}
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-4">
+                <Link
+                  href="/prices"
+                  className="inline-flex min-h-[56px] w-full items-center justify-center rounded-[14px] border-[1.5px] border-ink px-4 text-[16px] font-bold text-ink transition-transform duration-75 hover:bg-khet active:scale-[0.98]"
+                >
+                  {lang === "hi" ? "भाव और अलर्ट खोलें" : "Open prices & alerts"}
+                </Link>
+              </div>
+            </div>
+
+            <div className="flex flex-col justify-between rounded-[2px] border border-rekha bg-parchi p-5 sm:col-span-2 lg:col-span-1">
+              <div>
+                <div className="flex items-center gap-2.5">
+                  <CameraIcon />
+                  <h3 className="text-[19px] font-bold text-ink">
+                    {lang === "hi"
+                      ? "फोटो से माल की जाँच"
+                      : "Photo sample check"}
+                  </h3>
+                </div>
+                <p className="mt-2 text-[15px] text-mitti">
+                  {lang === "hi"
+                    ? "नमी, टूटे दाने और कचरे के तीन साफ़ संकेत, बिना किसी भ्रामक अंक के।"
+                    : "Moisture, broken grain, and foreign matter hints with retake check."}
+                </p>
+
+                <div className="mt-4 space-y-2.5 rounded-[4px] border border-rekha bg-khet/45 p-3 text-[15px]">
+                  <div>
+                    <div className="flex justify-between font-semibold text-ink">
+                      <span>{lang === "hi" ? "नमी" : "Moisture"}</span>
+                      <span>{lang === "hi" ? "ठीक" : "Normal"}</span>
+                    </div>
+                    <div className="mt-1 grid grid-cols-3 gap-1" aria-hidden="true">
+                      <span className="h-2 rounded-[2px] bg-soya" />
+                      <span className="h-2 rounded-[2px] bg-soya" />
+                      <span className="h-2 rounded-[2px] bg-rekha" />
+                    </div>
+                  </div>
+                  <div>
+                    <div className="flex justify-between font-semibold text-ink">
+                      <span>{lang === "hi" ? "टूटे दाने व कचरा" : "Broken & foreign"}</span>
+                      <span>{lang === "hi" ? "कम" : "Low"}</span>
+                    </div>
+                    <div className="mt-1 grid grid-cols-3 gap-1" aria-hidden="true">
+                      <span className="h-2 rounded-[2px] bg-hara" />
+                      <span className="h-2 rounded-[2px] bg-rekha" />
+                      <span className="h-2 rounded-[2px] bg-rekha" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-4">
+                <Link
+                  href="/check"
+                  className="inline-flex min-h-[56px] w-full items-center justify-center rounded-[14px] border-[1.5px] border-ink px-4 text-[16px] font-bold text-ink transition-transform duration-75 hover:bg-khet active:scale-[0.98]"
+                >
+                  {lang === "hi" ? "फोटो जाँच खोलें" : "Open produce check"}
+                </Link>
+              </div>
+            </div>
+          </div>
+
+          {/* Row 3: Offline & Field-Ready Strip */}
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-[2px] border border-rekha bg-parchi px-5 py-4">
+            <div className="flex items-start gap-3">
+              <ShieldIcon />
+              <div>
+                <h3 className="text-[18px] font-bold text-ink">
+                  {lang === "hi"
+                    ? "ऑफ़लाइन सहारा, 56px बड़े बटन और मंडी कटौती सेटिंग्स"
+                    : "Offline cache, 56px sunlight controls, and deduction toggles"}
+                </h3>
+                <p className="mt-0.5 text-[15px] text-mitti">
+                  {lang === "hi"
+                    ? "नेटवर्क न होने पर भी आख़िरी भाव दिखते हैं; हमाली, तुलाई और आढ़त ज़रूरत के अनुसार चालू-बंद करें।"
+                    : "Keeps your last ranked prices offline and lets you toggle hamali, tulai, and commission per mandi."}
+                </p>
+              </div>
+            </div>
+            <Link
+              href="/sell"
+              className="inline-flex min-h-[56px] shrink-0 items-center justify-center rounded-[14px] border-[1.5px] border-ink px-5 text-[16px] font-bold text-ink transition-transform duration-75 hover:bg-khet active:scale-[0.98]"
+            >
+              {lang === "hi" ? "गाँव व वाहन चुनें" : "Village & vehicle setup"}
+            </Link>
           </div>
         </section>
 
