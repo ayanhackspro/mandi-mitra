@@ -1,26 +1,55 @@
 @import "tailwindcss";
-
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@import "./tokens.css";
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-khet: var(--khet);
+  --color-parchi: var(--parchi);
+  --color-board: var(--board);
+  --color-soya: var(--soya);
+  --color-hara: var(--hara);
+  --color-laal: var(--laal);
+  --color-ink: var(--ink);
+  --color-mitti: var(--mitti);
+  --color-chalk: var(--chalk);
+  --color-rekha: var(--rekha);
+  --font-sans: var(--font-ui);
+  --font-serif: var(--font-advice);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--khet);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 16px;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-size: var(--body);
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+  background: var(--khet);
+  color: var(--ink);
+}
+
+.num {
+  font-stretch: 75%;
+  font-variation-settings: "wdth" 75;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px var(--soya);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

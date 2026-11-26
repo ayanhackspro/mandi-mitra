@@ -1,0 +1,28 @@
+:root {
+  --khet: #EDF0E8;
+  --parchi: #FFFFFF;
+  --board: #123D2E;
+  --soya: #F2B705;
+  --hara: #1F7A45;
+  --laal: #B3261E;
+  --ink: #1B2B23;
+  --mitti: #56605A;
+  --chalk: #F4F6EF;
+  --rekha: #C9D0C4;
+
+  --r-slip: 2px;
+  --r-board: 6px;
+  --r-btn: 14px;
+  --r-sheet: 24px;
+
+  --font-ui: var(--font-anek), "Anek Devanagari", "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-advice: var(--font-noto-serif), "Noto Serif Devanagari", Georgia, serif;
+
+  --num-xl: clamp(3.5rem, 12vw, 4.5rem);
+  --num-l: clamp(2rem, 7vw, 2.5rem);
+  --title: clamp(1.5rem, 5vw, 1.75rem);
+  --body: 1.125rem;
+  --meta: 0.9375rem;
+
+  --tap: 56px;
+}
