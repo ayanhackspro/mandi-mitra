@@ -7,6 +7,8 @@ import type { Crop, Lang, RankedRow } from "@/lib/schemas";
 interface SlipProps {
   crop: Crop;
   qty: number;
+  village: string;
+  vehicle: string;
   selected: RankedRow;
   best: RankedRow | null;
   nearest: RankedRow | null;
@@ -19,6 +21,8 @@ interface SlipProps {
 export function Slip({
   crop,
   qty,
+  village,
+  vehicle,
   selected,
   best,
   nearest,
@@ -79,10 +83,48 @@ export function Slip({
       .filter(Boolean)
       .join("\n");
 
+    const slipUrl = `/api/slip.png?${new URLSearchParams({
+      crop: crop.id,
+      qty: String(qty),
+      mandi: selected.mandi.id,
+      village,
+      vehicle,
+      lang,
+    }).toString()}`;
+
     try {
+      let sharedFile = false;
       if (typeof navigator !== "undefined" && navigator.share) {
-        await navigator.share({ text: lines, title: t("slip.title", lang) });
+        try {
+          const imgRes = await fetch(slipUrl);
+          if (imgRes.ok) {
+            const blob = await imgRes.blob();
+            const file = new File([blob], `mandi-mitra-${selected.mandi.id}.png`, {
+              type: "image/png",
+            });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+              await navigator.share({
+                files: [file],
+                title: t("slip.title", lang),
+                text: lines,
+              });
+              sharedFile = true;
+            }
+          }
+        } catch {
+          // Fall through to text share / WhatsApp link
+        }
+        if (!sharedFile) {
+          await navigator.share({ text: lines, title: t("slip.title", lang) });
+        }
       } else if (typeof window !== "undefined") {
+        const link = document.createElement("a");
+        link.href = slipUrl;
+        link.download = `mandi-mitra-${selected.mandi.id}.png`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
         window.open(
           `https://wa.me/?text=${encodeURIComponent(lines)}`,
           "_blank",

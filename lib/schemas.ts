@@ -180,3 +180,51 @@ export const IngestResponseSchema = z.object({
   is_demo: z.boolean(),
 });
 export type IngestResponse = z.infer<typeof IngestResponseSchema>;
+
+export const SlipQuerySchema = z.object({
+  crop: CropIdSchema,
+  qty: z.coerce.number().finite().positive().max(5000),
+  mandi: z.string().min(1).optional(),
+  village: z.string().min(1).default("sanwer"),
+  vehicle: VehicleIdSchema.default("trolley"),
+  lang: LangSchema.default("hi"),
+});
+export type SlipQuery = z.infer<typeof SlipQuerySchema>;
+
+export const VoiceIntentTypeSchema = z.enum([
+  "sell_query",
+  "price_query",
+  "set_alert",
+  "change_language",
+  "unknown",
+]);
+export type VoiceIntentType = z.infer<typeof VoiceIntentTypeSchema>;
+
+export const VoiceMissingSlotSchema = z.enum([
+  "crop",
+  "qty_qtl",
+  "mandi",
+  "target_rs",
+]);
+export type VoiceMissingSlot = z.infer<typeof VoiceMissingSlotSchema>;
+
+export const VoiceIntentSchema = z.object({
+  intent: VoiceIntentTypeSchema,
+  crop: CropIdSchema.nullable().default(null),
+  qty_qtl: z.number().positive().max(5000).nullable().default(null),
+  mandi: z.string().min(1).nullable().default(null),
+  target_rs: z.number().int().positive().nullable().default(null),
+  direction: z.enum(["at_or_above", "at_or_below"]).nullable().default(null),
+  lang: LangSchema.nullable().default(null),
+  missing: z.array(VoiceMissingSlotSchema).default([]),
+  confidence: z.number().min(0).max(1),
+});
+export type VoiceIntent = z.infer<typeof VoiceIntentSchema>;
+
+export const VoiceResponseSchema = z.object({
+  transcript: z.string(),
+  intent: VoiceIntentSchema,
+  as_of: z.string(),
+  is_demo: z.boolean(),
+});
+export type VoiceResponse = z.infer<typeof VoiceResponseSchema>;

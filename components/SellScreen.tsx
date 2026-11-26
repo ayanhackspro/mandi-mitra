@@ -10,37 +10,20 @@ import type {
   Vehicle,
   VehicleId,
   Village,
+  VoiceResponse,
 } from "@/lib/schemas";
 import { Board } from "./Board";
 import { LedgerRow } from "./LedgerRow";
 import { Sheet } from "./Sheet";
 import { Slip } from "./Slip";
 import { TabBar } from "./TabBar";
+import { VoiceButton } from "./VoiceButton";
 
 interface SellScreenProps {
   initialRank: RankResponse;
   crops: readonly Crop[];
   villages: readonly Village[];
   vehicles: readonly Vehicle[];
-}
-
-function MicIcon() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      className="h-5 w-5"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <rect x="9" y="2" width="6" height="12" rx="3" />
-      <path d="M5 10a7 7 0 0 0 14 0" />
-      <path d="M12 17v5M8 22h8" />
-    </svg>
-  );
 }
 
 export function SellScreen({
@@ -171,6 +154,54 @@ export function SellScreen({
     setTimeout(() => setNoticeMsg(null), 3500);
   };
 
+  const handleVoiceResult = (res: VoiceResponse) => {
+    const { intent, transcript } = res;
+    if (intent.intent === "unknown") {
+      showNotice(t("err.voice", lang));
+      return;
+    }
+
+    if (intent.intent === "change_language" && intent.lang) {
+      setLang(intent.lang);
+      showNotice(
+        intent.lang === "en" ? "Switched to English" : "हिंदी भाषा चुनी गई",
+      );
+      return;
+    }
+
+    if (intent.crop) {
+      setCrop(intent.crop);
+    }
+    if (intent.qty_qtl) {
+      const clampedQty = Math.min(500, Math.max(1, Math.round(intent.qty_qtl)));
+      setQty(clampedQty);
+    }
+    if (intent.mandi) {
+      setSelectedMandiId(intent.mandi);
+    }
+
+    if (intent.missing.includes("crop")) {
+      showNotice(
+        lang === "hi"
+          ? `"${transcript}" — कृपया ऊपर फसल चुनें।`
+          : `"${transcript}" — please tap a crop above.`,
+      );
+      return;
+    }
+    if (intent.missing.includes("qty_qtl")) {
+      showNotice(
+        lang === "hi"
+          ? `"${transcript}" — कृपया ऊपर मात्रा (+ / −) चुनें।`
+          : `"${transcript}" — please adjust quantity (+ / −) above.`,
+      );
+      return;
+    }
+
+    showNotice(
+      lang === "hi" ? `सुना: "${transcript}"` : `Heard: "${transcript}"`,
+    );
+  };
+
   return (
     <div className="min-h-screen bg-khet pb-24 text-ink min-[960px]:pb-10">
       <header className="sticky top-0 z-30 border-b border-rekha bg-khet">
@@ -188,21 +219,11 @@ export function SellScreen({
           </div>
 
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              aria-label={t("voice.cta", lang)}
-              onClick={() =>
-                showNotice(
-                  lang === "hi"
-                    ? "बोलकर पूछने की सुविधा अगले चरण में जुड़ेगी। अभी ऊपर फसल व मात्रा चुनें।"
-                    : "Voice search arrives in the next phase. Pick crop and quantity below.",
-                )
-              }
-              className="flex min-h-[56px] items-center gap-2 rounded-full bg-board px-4 text-[16px] font-bold text-chalk transition-transform duration-75 active:scale-[0.98]"
-            >
-              <MicIcon />
-              <span>{t("voice.pill", lang)}</span>
-            </button>
+            <VoiceButton
+              lang={lang}
+              onResult={handleVoiceResult}
+              onError={(msg) => showNotice(msg)}
+            />
 
             <button
               type="button"
@@ -363,6 +384,8 @@ export function SellScreen({
               <Slip
                 crop={activeCrop}
                 qty={rank.qty}
+                village={villageId}
+                vehicle={vehicleId}
                 selected={selectedRow}
                 best={rank.best}
                 nearest={rank.nearest}
