@@ -178,7 +178,7 @@ export function CheckScreen({ crops }: CheckScreenProps) {
           <div className="flex items-center gap-4">
             <Link
               href="/"
-              className="text-[20px] font-bold tracking-tight text-ink"
+              className="inline-flex min-h-[56px] items-center text-[20px] font-bold tracking-tight text-ink"
             >
               {t("app.name", lang)}
             </Link>
