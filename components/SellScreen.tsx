@@ -1,0 +1,362 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { formatIstTimestamp, t } from "@/lib/i18n";
+import type {
+  Crop,
+  CropId,
+  Lang,
+  RankResponse,
+  Vehicle,
+  VehicleId,
+  Village,
+} from "@/lib/schemas";
+import { Board } from "./Board";
+import { LedgerRow } from "./LedgerRow";
+import { Sheet } from "./Sheet";
+import { Slip } from "./Slip";
+import { TabBar } from "./TabBar";
+
+interface SellScreenProps {
+  initialRank: RankResponse;
+  crops: readonly Crop[];
+  villages: readonly Village[];
+  vehicles: readonly Vehicle[];
+}
+
+function MicIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      className="h-5 w-5"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <rect x="9" y="2" width="6" height="12" rx="3" />
+      <path d="M5 10a7 7 0 0 0 14 0" />
+      <path d="M12 17v5M8 22h8" />
+    </svg>
+  );
+}
+
+export function SellScreen({
+  initialRank,
+  crops,
+  villages,
+  vehicles,
+}: SellScreenProps) {
+  const [lang, setLang] = useState<Lang>("hi");
+  const [crop, setCrop] = useState<CropId>(initialRank.crop);
+  const [qty, setQty] = useState<number>(initialRank.qty);
+  const [villageId, setVillageId] = useState<string>(initialRank.village);
+  const [vehicleId, setVehicleId] = useState<VehicleId>(initialRank.vehicle);
+  const [rank, setRank] = useState<RankResponse>(initialRank);
+  const [selectedMandiId, setSelectedMandiId] = useState<string | null>(
+    initialRank.best?.mandi.id ?? null,
+  );
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [noticeMsg, setNoticeMsg] = useState<string | null>(null);
+  const [revealKey, setRevealKey] = useState(0);
+
+  const isFirstRender = useRef(true);
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
+
+  useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
+
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      setIsLoading(true);
+      setErrorMsg(null);
+      try {
+        const params = new URLSearchParams({
+          crop,
+          qty: String(qty),
+          village: villageId,
+          vehicle: vehicleId,
+        });
+        const res = await fetch(`/api/rank?${params.toString()}`, {
+          signal: controller.signal,
+        });
+        if (!res.ok) {
+          throw new Error("Rank request failed");
+        }
+        const data = (await res.json()) as RankResponse;
+        setRank(data);
+        setRevealKey((k) => k + 1);
+        setSelectedMandiId((prev) => {
+          if (prev && data.rows.some((r) => r.mandi.id === prev)) {
+            return prev;
+          }
+          return data.best?.mandi.id ?? null;
+        });
+      } catch (err) {
+        if ((err as Error).name !== "AbortError") {
+          setErrorMsg(
+            lang === "hi"
+              ? "भाव लोड नहीं हो सके। कृपया दोबारा कोशिश करें।"
+              : "Could not load mandi ranking. Please try again.",
+          );
+        }
+      } finally {
+        setIsLoading(false);
+      }
+    }, 80);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [crop, qty, villageId, vehicleId, lang]);
+
+  const activeCrop = crops.find((c) => c.id === crop) ?? crops[0];
+  const activeVillage =
+    villages.find((v) => v.id === villageId) ?? villages[0];
+  const activeVehicle =
+    vehicles.find((v) => v.id === vehicleId) ?? vehicles[0];
+
+  const selectedRow =
+    rank.rows.find((r) => r.mandi.id === selectedMandiId) ??
+    rank.best ??
+    rank.rows[0] ??
+    null;
+
+  const showNotice = (msg: string) => {
+    setNoticeMsg(msg);
+    setTimeout(() => setNoticeMsg(null), 3500);
+  };
+
+  return (
+    <div className="min-h-screen bg-khet pb-24 text-ink min-[960px]:pb-10">
+      <header className="sticky top-0 z-30 border-b border-rekha bg-khet">
+        <div className="mx-auto flex min-h-[56px] max-w-[1060px] items-center justify-between gap-2 px-4 py-1.5">
+          <div className="flex items-center gap-4">
+            <span className="text-[20px] font-bold tracking-tight text-ink">
+              {t("app.name", lang)}
+            </span>
+            <TabBar
+              active="sell"
+              lang={lang}
+              variant="desktop"
+              onNotice={showNotice}
+            />
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              aria-label={t("voice.cta", lang)}
+              onClick={() =>
+                showNotice(
+                  lang === "hi"
+                    ? "बोलकर पूछने की सुविधा अगले चरण में जुड़ेगी। अभी ऊपर फसल व मात्रा चुनें।"
+                    : "Voice search arrives in the next phase. Pick crop and quantity below.",
+                )
+              }
+              className="flex min-h-[56px] items-center gap-2 rounded-full bg-board px-4 text-[16px] font-bold text-chalk transition-transform duration-75 active:scale-[0.98]"
+            >
+              <MicIcon />
+              <span>{t("voice.pill", lang)}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setSheetOpen(true)}
+              className="hidden min-h-[56px] items-center rounded-[14px] border border-rekha bg-parchi px-3 text-[15px] font-semibold text-ink sm:flex"
+            >
+              {lang === "hi" ? activeVillage.name_hi : activeVillage.name_en}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setLang((prev) => (prev === "hi" ? "en" : "hi"))}
+              aria-label={
+                lang === "hi" ? "Switch to English" : "हिंदी में बदलें"
+              }
+              className="flex min-h-[56px] min-w-[56px] items-center justify-center rounded-[14px] border-[1.5px] border-ink px-3 text-[16px] font-bold text-ink transition-transform duration-75 active:scale-[0.98]"
+            >
+              {lang === "hi" ? "EN" : "हि"}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-[1060px] px-4 pt-4">
+        {noticeMsg && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="mb-3 rounded-[6px] border-l-4 border-l-board bg-parchi px-4 py-2.5 text-[15px] text-ink"
+          >
+            {noticeMsg}
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 gap-6 min-[960px]:grid-cols-[minmax(0,640px)_380px] min-[960px]:items-start min-[960px]:gap-8">
+          <div className="space-y-4">
+            <Board
+              crops={crops}
+              crop={crop}
+              qty={qty}
+              village={activeVillage}
+              vehicle={activeVehicle}
+              lang={lang}
+              onCropChange={(nextCrop) => setCrop(nextCrop)}
+              onQtyChange={(nextQty) => setQty(nextQty)}
+              onOpenSettings={() => setSheetOpen(true)}
+            />
+
+            <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-[15px] text-mitti">
+              <span>{t("sell.note.cost", lang)}</span>
+              <span className="flex items-center gap-2">
+                {rank.is_demo && (
+                  <span className="rounded-[4px] border border-rekha bg-parchi px-2 py-0.5 font-medium text-ink">
+                    {t("demo.tag", lang)}
+                  </span>
+                )}
+                <span>{formatIstTimestamp(rank.as_of, lang)}</span>
+              </span>
+            </div>
+
+            {rank.is_stale && (
+              <div
+                role="alert"
+                className="rounded-[6px] border-l-4 border-l-laal bg-parchi px-4 py-3 text-[16px] font-semibold text-laal"
+              >
+                {t("err.stale", lang)}
+              </div>
+            )}
+
+            {errorMsg && (
+              <div
+                role="alert"
+                className="rounded-[6px] border-l-4 border-l-laal bg-parchi px-4 py-3 text-[16px] font-semibold text-laal"
+              >
+                {errorMsg}
+              </div>
+            )}
+
+            <section
+              aria-label={lang === "hi" ? "मंडियों की सूची" : "Ranked mandis"}
+              aria-live="polite"
+              aria-busy={isLoading}
+              key={revealKey}
+              className="border-t border-rekha"
+            >
+              {rank.rows.map((row, idx) => (
+                <LedgerRow
+                  key={row.mandi.id}
+                  row={row}
+                  index={idx}
+                  isBest={rank.best?.mandi.id === row.mandi.id}
+                  isSelected={selectedRow?.mandi.id === row.mandi.id}
+                  lang={lang}
+                  onSelect={(id) => setSelectedMandiId(id)}
+                />
+              ))}
+
+              {rank.rows.length === 0 && (
+                <p className="py-6 text-[17px] text-mitti">
+                  {t("err.stale", lang)}
+                </p>
+              )}
+            </section>
+
+            {rank.excluded.length > 0 && (
+              <section
+                aria-label={
+                  lang === "hi"
+                    ? "आज बंद या बिना भाव वाली मंडियाँ"
+                    : "Closed or unavailable mandis"
+                }
+                className="pt-2 text-[15px] text-mitti"
+              >
+                <p className="font-semibold">
+                  {lang === "hi"
+                    ? "सूची से बाहर मंडियाँ"
+                    : "Not ranked today"}
+                </p>
+                <ul className="mt-1 space-y-1">
+                  {rank.excluded.map((ex) => {
+                    const name =
+                      lang === "hi" ? ex.mandi.name_hi : ex.mandi.name_en;
+                    const reasonLabel =
+                      ex.reason === "closed_today"
+                        ? lang === "hi"
+                          ? "आज साप्ताहिक अवकाश"
+                          : "Closed today"
+                        : ex.reason === "expired_price"
+                          ? lang === "hi"
+                            ? "7 दिन से पुराना भाव"
+                            : "Price older than 7 days"
+                          : lang === "hi"
+                            ? "आज का भाव उपलब्ध नहीं"
+                            : "Price unavailable";
+                    return (
+                      <li key={ex.mandi.id}>
+                        {name} — {reasonLabel}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            )}
+          </div>
+
+          <div className="min-[960px]:sticky min-[960px]:top-20">
+            {selectedRow && (
+              <Slip
+                crop={activeCrop}
+                qty={rank.qty}
+                selected={selectedRow}
+                best={rank.best}
+                nearest={rank.nearest}
+                gainVsNearest={rank.gain_vs_nearest}
+                asOf={rank.as_of}
+                isDemo={rank.is_demo}
+                lang={lang}
+              />
+            )}
+          </div>
+        </div>
+      </main>
+
+      <TabBar
+        active="sell"
+        lang={lang}
+        variant="mobile"
+        onNotice={showNotice}
+      />
+
+      <Sheet
+        open={sheetOpen}
+        lang={lang}
+        villages={villages}
+        vehicles={vehicles}
+        selectedVillage={villageId}
+        selectedVehicle={vehicleId}
+        onSelectVillage={(id) => {
+          setVillageId(id);
+          setSheetOpen(false);
+        }}
+        onSelectVehicle={(id) => {
+          setVehicleId(id);
+          setSheetOpen(false);
+        }}
+        onClose={() => setSheetOpen(false)}
+      />
+    </div>
+  );
+}

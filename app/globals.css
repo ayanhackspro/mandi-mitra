@@ -53,3 +53,35 @@ body {
     transition: none !important;
   }
 }
+
+@keyframes slip-printer {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ledger-reveal {
+  animation: slip-printer 240ms steps(6, end) both;
+}
+
+.slip-perforated::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 12px;
+  background-image: radial-gradient(
+    circle at 8px 12px,
+    var(--khet) 6px,
+    transparent 6.5px
+  );
+  background-size: 16px 12px;
+  background-repeat: repeat-x;
+  pointer-events: none;
+}
