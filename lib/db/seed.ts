@@ -141,46 +141,79 @@ function getIstDateParts(now: Date): { year: string; month: string; day: string;
   };
 }
 
-/**
- * Generates illustrative Malwa demo prices tagged is_demo=true.
- * Uses the latest 09:40 IST morning bulletin time so demo freshness matches field rhythm.
- */
-export function getDemoPrices(now = new Date()): PriceQuote[] {
+function getLatestBulletinMs(now: Date): number {
   const parts = getIstDateParts(now);
   const priceDate = `${parts.year}-${parts.month}-${parts.day}`;
-
-  // 09:40 IST is 04:10 UTC; if current IST time is before 09:40, use yesterday's 09:40 IST.
   const todayBulletinMs = Date.parse(`${priceDate}T09:40:00+05:30`);
-  const fetchedMs =
-    now.getTime() >= todayBulletinMs
-      ? todayBulletinMs
-      : todayBulletinMs - 24 * 60 * 60 * 1000;
-  const fetchedAt = new Date(fetchedMs).toISOString();
-  const effectiveDate = new Intl.DateTimeFormat("en-CA", {
+  return now.getTime() >= todayBulletinMs
+    ? todayBulletinMs
+    : todayBulletinMs - 24 * 60 * 60 * 1000;
+}
+
+function formatIstDate(ms: number): string {
+  return new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Kolkata",
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
-  }).format(new Date(fetchedMs));
+  }).format(new Date(ms));
+}
 
+// Deterministic historical offset (in Rs/qtl) for daysAgo >= 1 so today (daysAgo=0) stays exact.
+function getHistoricalOffset(cropId: CropId, mandiIndex: number, daysAgo: number): number {
+  if (daysAgo === 0) return 0;
+  const wave = ((daysAgo * 7 + mandiIndex * 3) % 5) - 2; // -2..+2
+  if (cropId === "soy") {
+    // Gentle upward trend over 30 days (+~80 Rs/qtl toward today)
+    return -Math.round(daysAgo * 3) + wave * 6;
+  }
+  if (cropId === "wheat") {
+    // Mostly steady with +/- 15 Rs/qtl noise
+    return wave * 7;
+  }
+  // Gram: slight recent dip (-~45 Rs/qtl vs 2 weeks ago)
+  return Math.round(Math.min(daysAgo, 14) * 3) + wave * 8;
+}
+
+/**
+ * Generates up to 30 days of illustrative Malwa demo prices tagged is_demo=true.
+ * Day 0 uses the latest 09:40 IST morning bulletin timestamp.
+ */
+export function getDemoPriceHistory(now = new Date(), days = 30): PriceQuote[] {
+  const latestMs = getLatestBulletinMs(now);
   const quotes: PriceQuote[] = [];
-  for (const crop of SEED_CROPS) {
-    for (const mandi of SEED_MANDIS) {
-      const modal = DEMO_PRICES_RS[crop.id][mandi.id];
-      quotes.push({
-        mandi_id: mandi.id,
-        crop_id: crop.id,
-        price_date: effectiveDate,
-        modal_price_rs: modal,
-        min_price_rs: modal - 120,
-        max_price_rs: modal + 110,
-        source: "demo",
-        is_demo: true,
-        fetched_at: fetchedAt,
+
+  for (let daysAgo = days - 1; daysAgo >= 0; daysAgo--) {
+    const dayMs = latestMs - daysAgo * 24 * 60 * 60 * 1000;
+    const fetchedAt = new Date(dayMs).toISOString();
+    const effectiveDate = formatIstDate(dayMs);
+
+    for (const crop of SEED_CROPS) {
+      SEED_MANDIS.forEach((mandi, idx) => {
+        const baseModal = DEMO_PRICES_RS[crop.id][mandi.id];
+        const modal = Math.max(500, baseModal + getHistoricalOffset(crop.id, idx, daysAgo));
+        quotes.push({
+          mandi_id: mandi.id,
+          crop_id: crop.id,
+          price_date: effectiveDate,
+          modal_price_rs: modal,
+          min_price_rs: modal - 120,
+          max_price_rs: modal + 110,
+          source: "demo",
+          is_demo: true,
+          fetched_at: fetchedAt,
+        });
       });
     }
   }
   return quotes;
+}
+
+/**
+ * Generates today's illustrative Malwa demo prices tagged is_demo=true.
+ */
+export function getDemoPrices(now = new Date()): PriceQuote[] {
+  return getDemoPriceHistory(now, 1);
 }
 
 export function getSeedVehicle(vehicleId: VehicleId): Vehicle {

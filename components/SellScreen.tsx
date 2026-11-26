@@ -60,6 +60,7 @@ export function SellScreen({
   );
   const [sheetOpen, setSheetOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [isOffline, setIsOffline] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [noticeMsg, setNoticeMsg] = useState<string | null>(null);
   const [revealKey, setRevealKey] = useState(0);
@@ -71,15 +72,26 @@ export function SellScreen({
   }, [lang]);
 
   useEffect(() => {
+    try {
+      const key = `mandi-mitra:rank:${initialRank.crop}:${initialRank.qty}:${initialRank.village}:${initialRank.vehicle}`;
+      window.localStorage.setItem(key, JSON.stringify(initialRank));
+    } catch {
+      // Ignore storage quota or private-mode errors
+    }
+  }, [initialRank]);
+
+  useEffect(() => {
     if (isFirstRender.current) {
       isFirstRender.current = false;
       return;
     }
 
+    const cacheKey = `mandi-mitra:rank:${crop}:${qty}:${villageId}:${vehicleId}`;
     const controller = new AbortController();
     const timer = setTimeout(async () => {
       setIsLoading(true);
       setErrorMsg(null);
+      setIsOffline(false);
       try {
         const params = new URLSearchParams({
           crop,
@@ -102,13 +114,34 @@ export function SellScreen({
           }
           return data.best?.mandi.id ?? null;
         });
+        try {
+          window.localStorage.setItem(cacheKey, JSON.stringify(data));
+        } catch {
+          // Ignore storage errors
+        }
       } catch (err) {
         if ((err as Error).name !== "AbortError") {
-          setErrorMsg(
-            lang === "hi"
-              ? "भाव लोड नहीं हो सके। कृपया दोबारा कोशिश करें।"
-              : "Could not load mandi ranking. Please try again.",
-          );
+          let restored = false;
+          try {
+            const cachedRaw = window.localStorage.getItem(cacheKey);
+            if (cachedRaw) {
+              const cached = JSON.parse(cachedRaw) as RankResponse;
+              setRank(cached);
+              restored = true;
+            }
+          } catch {
+            // Ignore malformed cache
+          }
+
+          if (restored || (typeof navigator !== "undefined" && !navigator.onLine)) {
+            setIsOffline(true);
+          } else {
+            setErrorMsg(
+              lang === "hi"
+                ? "भाव लोड नहीं हो सके। कृपया दोबारा कोशिश करें।"
+                : "Could not load mandi ranking. Please try again.",
+            );
+          }
         }
       } finally {
         setIsLoading(false);
@@ -229,6 +262,16 @@ export function SellScreen({
                 <span>{formatIstTimestamp(rank.as_of, lang)}</span>
               </span>
             </div>
+
+            {isOffline && (
+              <div
+                role="status"
+                aria-live="polite"
+                className="rounded-[6px] border-l-4 border-l-soya bg-parchi px-4 py-3 text-[16px] font-semibold text-ink"
+              >
+                {t("err.offline", lang)} ({formatIstTimestamp(rank.as_of, lang)})
+              </div>
+            )}
 
             {rank.is_stale && (
               <div

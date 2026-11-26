@@ -68,32 +68,48 @@ with bulletin as (
   select
     case
       when (now() at time zone 'Asia/Kolkata')::time >= time '09:40'
-      then (now() at time zone 'Asia/Kolkata')::date
-      else (now() at time zone 'Asia/Kolkata')::date - 1
-    end as price_date,
-    case
-      when (now() at time zone 'Asia/Kolkata')::time >= time '09:40'
       then ((now() at time zone 'Asia/Kolkata')::date + time '09:40') at time zone 'Asia/Kolkata'
       else (((now() at time zone 'Asia/Kolkata')::date - 1) + time '09:40') at time zone 'Asia/Kolkata'
-    end as fetched_at
+    end as base_fetched_at
+),
+days as (
+  select generate_series(0, 29) as days_ago
+),
+base_prices as (
+  select * from (values
+    ('sanwer', 0, 'soy', 4720), ('indore', 1, 'soy', 4810), ('dewas', 2, 'soy', 4838), ('ujjain', 3, 'soy', 4870), ('mandsaur', 4, 'soy', 5010),
+    ('sanwer', 0, 'wheat', 2560), ('indore', 1, 'wheat', 2635), ('dewas', 2, 'wheat', 2690), ('ujjain', 3, 'wheat', 2660), ('mandsaur', 4, 'wheat', 2740),
+    ('sanwer', 0, 'gram', 5740), ('indore', 1, 'gram', 5855), ('dewas', 2, 'gram', 5810), ('ujjain', 3, 'gram', 5875), ('mandsaur', 4, 'gram', 5970)
+  ) as v(mandi_id, mandi_idx, crop_id, base_rs)
+),
+calc as (
+  select
+    bp.mandi_id,
+    bp.crop_id,
+    ((b.base_fetched_at - (d.days_ago * interval '1 day')) at time zone 'Asia/Kolkata')::date as price_date,
+    b.base_fetched_at - (d.days_ago * interval '1 day') as fetched_at,
+    greatest(500, bp.base_rs + case
+      when d.days_ago = 0 then 0
+      when bp.crop_id = 'soy' then -(d.days_ago * 3) + (((d.days_ago * 7 + bp.mandi_idx * 3) % 5) - 2) * 6
+      when bp.crop_id = 'wheat' then (((d.days_ago * 7 + bp.mandi_idx * 3) % 5) - 2) * 7
+      else (least(d.days_ago, 14) * 3) + (((d.days_ago * 7 + bp.mandi_idx * 3) % 5) - 2) * 8
+    end) as modal_price_rs
+  from bulletin b
+  cross join days d
+  cross join base_prices bp
 )
 insert into prices (mandi_id, crop_id, price_date, modal_price_rs, min_price_rs, max_price_rs, source, is_demo, fetched_at)
 select
-  v.mandi_id,
-  v.crop_id,
-  b.price_date,
-  v.modal_price_rs,
-  v.modal_price_rs - 120,
-  v.modal_price_rs + 110,
+  mandi_id,
+  crop_id,
+  price_date,
+  modal_price_rs,
+  modal_price_rs - 120,
+  modal_price_rs + 110,
   'demo',
   true,
-  b.fetched_at
-from bulletin b
-cross join (values
-  ('sanwer', 'soy', 4720), ('indore', 'soy', 4810), ('dewas', 'soy', 4838), ('ujjain', 'soy', 4870), ('mandsaur', 'soy', 5010),
-  ('sanwer', 'wheat', 2560), ('indore', 'wheat', 2635), ('dewas', 'wheat', 2690), ('ujjain', 'wheat', 2660), ('mandsaur', 'wheat', 2740),
-  ('sanwer', 'gram', 5740), ('indore', 'gram', 5855), ('dewas', 'gram', 5810), ('ujjain', 'gram', 5875), ('mandsaur', 'gram', 5970)
-) as v(mandi_id, crop_id, modal_price_rs)
+  fetched_at
+from calc
 on conflict (mandi_id, crop_id, price_date, source) do update set
   modal_price_rs = excluded.modal_price_rs,
   min_price_rs = excluded.min_price_rs,

@@ -132,9 +132,51 @@ export const ApiErrorSchema = z.object({
       "UNCLEAR_PHOTO",
       "RATE_LIMITED",
       "BAD_REQUEST",
+      "UNAUTHORIZED",
     ]),
     message_hi: z.string(),
     message_en: z.string(),
   }),
 });
 export type ApiError = z.infer<typeof ApiErrorSchema>;
+
+export const PricesQuerySchema = z.object({
+  crop: CropIdSchema,
+  mandi: z.string().min(1).default("ujjain"),
+  days: z.coerce.number().int().min(1).max(30).default(14),
+});
+export type PricesQuery = z.infer<typeof PricesQuerySchema>;
+
+export const PriceSeriesPointSchema = z.object({
+  date: z.string().min(1),
+  price: z.number().int(),
+});
+export type PriceSeriesPoint = z.infer<typeof PriceSeriesPointSchema>;
+
+export const TodayByMandiSchema = z.object({
+  mandi: MandiSchema,
+  price: z.number().int(),
+  change_1d: z.number().int(),
+});
+export type TodayByMandi = z.infer<typeof TodayByMandiSchema>;
+
+export const PricesResponseSchema = z.object({
+  crop: CropIdSchema,
+  mandi: MandiSchema,
+  days: z.number().int().positive(),
+  series: z.array(PriceSeriesPointSchema),
+  today_by_mandi: z.array(TodayByMandiSchema),
+  as_of: z.string(),
+  is_demo: z.boolean(),
+  is_stale: z.boolean(),
+});
+export type PricesResponse = z.infer<typeof PricesResponseSchema>;
+
+export const IngestResponseSchema = z.object({
+  inserted: z.number().int().nonnegative(),
+  skipped: z.number().int().nonnegative(),
+  errors: z.array(z.string()),
+  as_of: z.string(),
+  is_demo: z.boolean(),
+});
+export type IngestResponse = z.infer<typeof IngestResponseSchema>;
