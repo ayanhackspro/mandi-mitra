@@ -1,0 +1,19 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "app/api/schedules/ingest-prices/route.ts": {
+      "experimentalTriggers": [
+        {
+          "type": "schedule/v1beta"
+        }
+      ]
+    }
+  },
+  "schedules": {
+    "ingest-mandi-prices": {
+      "schedule": "0 10,14,18 * * *",
+      "timezone": "Asia/Kolkata",
+      "function": "api/schedules/ingest-prices"
+    }
+  }
+}
