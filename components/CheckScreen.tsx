@@ -241,6 +241,8 @@ export function CheckScreen({ crops }: CheckScreenProps) {
 
               <div className="mt-5 border-t border-chalk/20 pt-4">
                 <input
+                  id="sample-photo-input"
+                  name="sample_photo"
                   ref={fileInputRef}
                   type="file"
                   accept="image/*"

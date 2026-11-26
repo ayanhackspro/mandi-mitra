@@ -402,6 +402,8 @@ export function PricesScreen({
                 −
               </button>
               <input
+                id="alert-target-rs"
+                name="target_rs"
                 type="number"
                 inputMode="numeric"
                 value={targetRs}

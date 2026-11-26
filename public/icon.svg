@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Mandi Mitra">
+  <rect width="128" height="128" rx="16" fill="#123D2E"/>
+  <rect x="22" y="28" width="84" height="10" rx="2" fill="#F2B705"/>
+  <path d="M26 54h76M26 74h52M26 94h64" stroke="#F4F6EF" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="96" cy="74" r="10" fill="#F2B705"/>
+</svg>
