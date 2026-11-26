@@ -1,5 +1,5 @@
-const CACHE_NAME = "mandi-mitra-v1";
-const SHELL_URLS = ["/", "/prices", "/check", "/icon.svg"];
+const CACHE_NAME = "mandi-mitra-v2";
+const SHELL_URLS = ["/", "/sell", "/prices", "/check", "/icon.svg"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -48,6 +48,7 @@ self.addEventListener("fetch", (event) => {
 
   if (
     url.pathname === "/" ||
+    url.pathname === "/sell" ||
     url.pathname === "/prices" ||
     url.pathname === "/check" ||
     url.pathname.startsWith("/api/rank") ||

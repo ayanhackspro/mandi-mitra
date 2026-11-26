@@ -1,16 +1,32 @@
 "use client";
 
 import Link from "next/link";
-import { t } from "@/lib/i18n";
 import type { Lang } from "@/lib/schemas";
 
-export type NavTab = "sell" | "prices" | "check";
+export type NavTab = "home" | "sell" | "prices" | "check";
 
 interface TabBarProps {
   active: NavTab;
   lang: Lang;
   variant: "mobile" | "desktop";
-  onNotice?: (msg: string) => void;
+}
+
+function HomeIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      className="h-5 w-5"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M3 10.5L12 3l9 7.5" />
+      <path d="M5 9.5V21h14V9.5" />
+    </svg>
+  );
 }
 
 function SellIcon() {
@@ -67,9 +83,30 @@ function CheckIcon() {
 
 export function TabBar({ active, lang, variant }: TabBarProps) {
   const items: { id: NavTab; href: string; label: string; icon: React.ReactNode }[] = [
-    { id: "sell", href: "/", label: t("tab.sell", lang), icon: <SellIcon /> },
-    { id: "prices", href: "/prices", label: t("tab.prices", lang), icon: <PricesIcon /> },
-    { id: "check", href: "/check", label: t("tab.check", lang), icon: <CheckIcon /> },
+    {
+      id: "home",
+      href: "/",
+      label: lang === "hi" ? "होम" : "Home",
+      icon: <HomeIcon />,
+    },
+    {
+      id: "sell",
+      href: "/sell",
+      label: lang === "hi" ? "बेचें" : "Sell",
+      icon: <SellIcon />,
+    },
+    {
+      id: "prices",
+      href: "/prices",
+      label: lang === "hi" ? "भाव" : "Prices",
+      icon: <PricesIcon />,
+    },
+    {
+      id: "check",
+      href: "/check",
+      label: lang === "hi" ? "माल जाँच" : "Check",
+      icon: <CheckIcon />,
+    },
   ];
 
   if (variant === "desktop") {
@@ -85,7 +122,7 @@ export function TabBar({ active, lang, variant }: TabBarProps) {
               key={item.id}
               href={item.href}
               aria-current={isCurrent ? "page" : undefined}
-              className={`flex min-h-[56px] items-center gap-2 border-b-4 px-4 text-[16px] ${
+              className={`flex min-h-[56px] items-center gap-2 border-b-4 px-3.5 text-[16px] ${
                 isCurrent
                   ? "border-soya font-bold text-ink"
                   : "border-transparent font-medium text-mitti hover:text-ink"
@@ -103,7 +140,7 @@ export function TabBar({ active, lang, variant }: TabBarProps) {
   return (
     <nav
       aria-label={lang === "hi" ? "मुख्य मेनू" : "Primary navigation"}
-      className="fixed right-0 bottom-0 left-0 z-40 grid h-16 grid-cols-3 border-t border-rekha bg-parchi min-[960px]:hidden"
+      className="fixed right-0 bottom-0 left-0 z-40 grid h-16 grid-cols-4 border-t border-rekha bg-parchi min-[960px]:hidden"
     >
       {items.map((item) => {
         const isCurrent = item.id === active;

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { formatIstTimestamp, t } from "@/lib/i18n";
 import type {
@@ -271,15 +272,13 @@ export function SellScreen({
       <header className="sticky top-0 z-30 border-b border-rekha bg-khet">
         <div className="mx-auto flex min-h-[56px] max-w-[1060px] items-center justify-between gap-2 px-4 py-1.5">
           <div className="flex items-center gap-4">
-            <span className="text-[20px] font-bold tracking-tight text-ink">
+            <Link
+              href="/"
+              className="text-[20px] font-bold tracking-tight text-ink"
+            >
               {t("app.name", lang)}
-            </span>
-            <TabBar
-              active="sell"
-              lang={lang}
-              variant="desktop"
-              onNotice={showNotice}
-            />
+            </Link>
+            <TabBar active="sell" lang={lang} variant="desktop" />
           </div>
 
           <div className="flex items-center gap-2">
@@ -471,12 +470,7 @@ export function SellScreen({
         </div>
       </main>
 
-      <TabBar
-        active="sell"
-        lang={lang}
-        variant="mobile"
-        onNotice={showNotice}
-      />
+      <TabBar active="sell" lang={lang} variant="mobile" />
 
       <Sheet
         open={sheetOpen}

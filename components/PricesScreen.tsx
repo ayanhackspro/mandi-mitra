@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { formatIstTimestamp, formatRupees, t } from "@/lib/i18n";
 import { saveUserSettings, useUserSettings } from "@/lib/settings";
@@ -183,15 +184,13 @@ export function PricesScreen({
       <header className="sticky top-0 z-30 border-b border-rekha bg-khet">
         <div className="mx-auto flex min-h-[56px] max-w-[1060px] items-center justify-between gap-2 px-4 py-1.5">
           <div className="flex items-center gap-4">
-            <span className="text-[20px] font-bold tracking-tight text-ink">
+            <Link
+              href="/"
+              className="text-[20px] font-bold tracking-tight text-ink"
+            >
               {t("app.name", lang)}
-            </span>
-            <TabBar
-              active="prices"
-              lang={lang}
-              variant="desktop"
-              onNotice={showNotice}
-            />
+            </Link>
+            <TabBar active="prices" lang={lang} variant="desktop" />
           </div>
 
           <div className="flex items-center gap-2">
@@ -514,12 +513,7 @@ export function PricesScreen({
         </div>
       </main>
 
-      <TabBar
-        active="prices"
-        lang={lang}
-        variant="mobile"
-        onNotice={showNotice}
-      />
+      <TabBar active="prices" lang={lang} variant="mobile" />
     </div>
   );
 }
