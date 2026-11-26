@@ -45,4 +45,14 @@ describe("GET /api/rank", () => {
     expect(body.error.message_hi).toBeTruthy();
     expect(body.error.message_en).toBeTruthy();
   });
+
+  it("returns 404 when village has no distance data", async () => {
+    const req = new Request(
+      "http://localhost:3000/api/rank?crop=soy&qty=40&village=unknown_village",
+    );
+    const res = await GET(req);
+    expect(res.status).toBe(404);
+    const body = await res.json();
+    expect(body.error.code).toBe("NO_DATA");
+  });
 });

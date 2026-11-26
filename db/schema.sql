@@ -1,4 +1,4 @@
--- Mandi Mitra Postgres / Supabase schema (docs/04_data_model.md)
+-- Mandi Mitra Postgres schema for Neon (docs/04_data_model.md)
 
 create table if not exists mandis (
   id text primary key,

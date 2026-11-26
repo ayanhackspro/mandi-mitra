@@ -1,11 +1,14 @@
 import { rankMandis } from "../rank";
 import type {
+  CropId,
+  Deduction,
   Mandi,
   PriceQuote,
   RankQuery,
   RankResponse,
   Vehicle,
 } from "../schemas";
+import { getNeonSql } from "./neon";
 import {
   getDemoPrices,
   getSeedVehicle,
@@ -13,65 +16,119 @@ import {
   SEED_DISTANCES_KM,
   SEED_MANDIS,
 } from "./seed";
-import { getSupabaseServerClient } from "./supabase";
+
+function toIsoString(val: unknown): string {
+  if (val instanceof Date) return val.toISOString();
+  return new Date(String(val)).toISOString();
+}
 
 export async function getRankedMandis(
   query: RankQuery,
   now = new Date(),
 ): Promise<RankResponse | null> {
+  const sql = getNeonSql();
+
+  if (sql) {
+    try {
+      const [mandiRows, distanceRows, vehicleRows, deductionRows, priceRows] =
+        await Promise.all([
+          sql`select id, name_hi, name_en, district, weekly_off from mandis`,
+          sql`select mandi_id, road_km from distances where village_id = ${query.village}`,
+          sql`select id, name_hi, name_en, capacity_qtl, base_cost_rs, per_km_rs, round_trip from vehicles where id = ${query.vehicle} limit 1`,
+          sql`select id, name_hi, name_en, mode, value, enabled from deductions`,
+          sql`select mandi_id, crop_id, price_date::text as price_date, modal_price_rs, min_price_rs, max_price_rs, arrivals_qtl, source, is_demo, fetched_at from prices where crop_id = ${query.crop} order by fetched_at desc limit 50`,
+        ]);
+
+      if (distanceRows.length === 0) {
+        return null;
+      }
+
+      if (mandiRows.length > 0 && vehicleRows.length > 0 && priceRows.length > 0) {
+        const mandis: Mandi[] = mandiRows.map((r) => ({
+          id: String(r.id),
+          name_hi: String(r.name_hi),
+          name_en: String(r.name_en),
+          district: r.district ? String(r.district) : undefined,
+          weekly_off: r.weekly_off === null || r.weekly_off === undefined ? null : Number(r.weekly_off),
+        }));
+
+        const distances_km: Record<string, number> = {};
+        for (const r of distanceRows) {
+          distances_km[String(r.mandi_id)] = Number(r.road_km);
+        }
+
+        const v = vehicleRows[0];
+        const vehicle: Vehicle = {
+          id: String(v.id) as Vehicle["id"],
+          name_hi: String(v.name_hi),
+          name_en: String(v.name_en),
+          capacity_qtl: Number(v.capacity_qtl),
+          base_cost_rs: Number(v.base_cost_rs),
+          per_km_rs: Number(v.per_km_rs),
+          round_trip: Boolean(v.round_trip),
+        };
+
+        const deductions: Deduction[] = deductionRows.map((d) => ({
+          id: String(d.id),
+          name_hi: String(d.name_hi),
+          name_en: String(d.name_en),
+          mode: String(d.mode) as Deduction["mode"],
+          value: Number(d.value),
+          enabled: Boolean(d.enabled),
+        }));
+
+        const prices: PriceQuote[] = priceRows.map((p) => ({
+          mandi_id: String(p.mandi_id),
+          crop_id: String(p.crop_id) as CropId,
+          price_date: String(p.price_date),
+          modal_price_rs: Number(p.modal_price_rs),
+          min_price_rs:
+            p.min_price_rs === null || p.min_price_rs === undefined
+              ? undefined
+              : Number(p.min_price_rs),
+          max_price_rs:
+            p.max_price_rs === null || p.max_price_rs === undefined
+              ? undefined
+              : Number(p.max_price_rs),
+          arrivals_qtl:
+            p.arrivals_qtl === null || p.arrivals_qtl === undefined
+              ? undefined
+              : Number(p.arrivals_qtl),
+          source: String(p.source),
+          is_demo: Boolean(p.is_demo),
+          fetched_at: toIsoString(p.fetched_at),
+        }));
+
+        return rankMandis({
+          crop: query.crop,
+          qty: query.qty,
+          village: query.village,
+          vehicle,
+          mandis,
+          distances_km,
+          prices,
+          deductions,
+          now,
+        });
+      }
+    } catch {
+      // Fall back cleanly to seeded demo data if Neon is unreachable.
+    }
+  }
+
   const distances = SEED_DISTANCES_KM[query.village];
   if (!distances) {
     return null;
-  }
-
-  let mandis: readonly Mandi[] = SEED_MANDIS;
-  let prices: readonly PriceQuote[] = getDemoPrices(now);
-  let vehicle: Vehicle = getSeedVehicle(query.vehicle);
-
-  const supabase = getSupabaseServerClient();
-  if (supabase) {
-    try {
-      const [mandisRes, pricesRes, vehicleRes] = await Promise.all([
-        supabase
-          .from("mandis")
-          .select("id,name_hi,name_en,district,weekly_off"),
-        supabase
-          .from("prices")
-          .select(
-            "mandi_id,crop_id,price_date,modal_price_rs,min_price_rs,max_price_rs,arrivals_qtl,source,is_demo,fetched_at",
-          )
-          .eq("crop_id", query.crop)
-          .order("fetched_at", { ascending: false })
-          .limit(50),
-        supabase
-          .from("vehicles")
-          .select("id,name_hi,name_en,capacity_qtl,base_cost_rs,per_km_rs,round_trip")
-          .eq("id", query.vehicle)
-          .maybeSingle(),
-      ]);
-
-      if (!mandisRes.error && mandisRes.data && mandisRes.data.length > 0) {
-        mandis = mandisRes.data as Mandi[];
-      }
-      if (!pricesRes.error && pricesRes.data && pricesRes.data.length > 0) {
-        prices = pricesRes.data as PriceQuote[];
-      }
-      if (!vehicleRes.error && vehicleRes.data) {
-        vehicle = vehicleRes.data as Vehicle;
-      }
-    } catch {
-      // Fall back cleanly to seeded demo data if Supabase is unreachable.
-    }
   }
 
   return rankMandis({
     crop: query.crop,
     qty: query.qty,
     village: query.village,
-    vehicle,
-    mandis,
+    vehicle: getSeedVehicle(query.vehicle),
+    mandis: SEED_MANDIS,
     distances_km: distances,
-    prices,
+    prices: getDemoPrices(now),
     deductions: SEED_DEDUCTIONS,
     now,
   });
