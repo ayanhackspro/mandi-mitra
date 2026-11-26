@@ -1,0 +1,140 @@
+import { z } from "zod";
+
+export const CropIdSchema = z.enum(["soy", "wheat", "gram"]);
+export type CropId = z.infer<typeof CropIdSchema>;
+
+export const VehicleIdSchema = z.enum(["trolley", "pickup", "truck"]);
+export type VehicleId = z.infer<typeof VehicleIdSchema>;
+
+export const LangSchema = z.enum(["hi", "en"]);
+export type Lang = z.infer<typeof LangSchema>;
+
+export const MandiSchema = z.object({
+  id: z.string().min(1),
+  name_hi: z.string().min(1),
+  name_en: z.string().min(1),
+  district: z.string().min(1).optional(),
+  weekly_off: z.number().int().min(0).max(6).nullable(),
+});
+export type Mandi = z.infer<typeof MandiSchema>;
+
+export const CropSchema = z.object({
+  id: CropIdSchema,
+  name_hi: z.string().min(1),
+  name_en: z.string().min(1),
+  unit: z.literal("quintal"),
+});
+export type Crop = z.infer<typeof CropSchema>;
+
+export const VillageSchema = z.object({
+  id: z.string().min(1),
+  name_hi: z.string().min(1),
+  name_en: z.string().min(1),
+  district: z.string().min(1),
+});
+export type Village = z.infer<typeof VillageSchema>;
+
+export const VehicleSchema = z.object({
+  id: VehicleIdSchema,
+  name_hi: z.string().min(1),
+  name_en: z.string().min(1),
+  capacity_qtl: z.number().positive(),
+  base_cost_rs: z.number().int().nonnegative(),
+  per_km_rs: z.number().nonnegative(),
+  round_trip: z.boolean(),
+});
+export type Vehicle = z.infer<typeof VehicleSchema>;
+
+export const DeductionSchema = z.object({
+  id: z.string().min(1),
+  name_hi: z.string().min(1),
+  name_en: z.string().min(1),
+  mode: z.enum(["per_qtl", "percent"]),
+  value: z.number().nonnegative(),
+  enabled: z.boolean(),
+});
+export type Deduction = z.infer<typeof DeductionSchema>;
+
+export const PriceQuoteSchema = z.object({
+  mandi_id: z.string().min(1),
+  crop_id: CropIdSchema,
+  price_date: z.string().min(1),
+  modal_price_rs: z.number().int().nonnegative(),
+  min_price_rs: z.number().int().nonnegative().optional(),
+  max_price_rs: z.number().int().nonnegative().optional(),
+  arrivals_qtl: z.number().nonnegative().optional(),
+  source: z.string().min(1),
+  is_demo: z.boolean(),
+  fetched_at: z.string().min(1),
+});
+export type PriceQuote = z.infer<typeof PriceQuoteSchema>;
+
+export const RankQuerySchema = z.object({
+  crop: CropIdSchema,
+  qty: z.coerce.number().finite().positive().max(5000),
+  village: z.string().min(1).default("sanwer"),
+  vehicle: VehicleIdSchema.default("trolley"),
+});
+export type RankQuery = z.infer<typeof RankQuerySchema>;
+
+export const RankedRowSchema = z.object({
+  mandi: MandiSchema,
+  km: z.number().nonnegative(),
+  price: z.number().int(),
+  trips: z.number().int().positive(),
+  freight_total: z.number().int(),
+  freight_per_qtl: z.number().int(),
+  deductions_per_qtl: z.number().int(),
+  net_per_qtl: z.number().int(),
+  total: z.number().int(),
+  diff_vs_best: z.number().int().nonnegative(),
+});
+export type RankedRow = z.infer<typeof RankedRowSchema>;
+
+export const ExcludedReasonSchema = z.enum([
+  "closed_today",
+  "missing_price",
+  "expired_price",
+]);
+export type ExcludedReason = z.infer<typeof ExcludedReasonSchema>;
+
+export const ExcludedMandiSchema = z.object({
+  mandi: MandiSchema,
+  km: z.number().nonnegative().nullable(),
+  reason: ExcludedReasonSchema,
+  last_price_rs: z.number().int().nullable(),
+  last_fetched_at: z.string().nullable(),
+});
+export type ExcludedMandi = z.infer<typeof ExcludedMandiSchema>;
+
+export const RankResponseSchema = z.object({
+  crop: CropIdSchema,
+  qty: z.number().positive(),
+  village: z.string().min(1),
+  vehicle: VehicleIdSchema,
+  rows: z.array(RankedRowSchema),
+  excluded: z.array(ExcludedMandiSchema),
+  best: RankedRowSchema.nullable(),
+  nearest: RankedRowSchema.nullable(),
+  gain_vs_nearest: z.number().int(),
+  as_of: z.string(),
+  is_demo: z.boolean(),
+  is_stale: z.boolean(),
+});
+export type RankResponse = z.infer<typeof RankResponseSchema>;
+
+export const ApiErrorSchema = z.object({
+  error: z.object({
+    code: z.enum([
+      "STALE_PRICES",
+      "NO_DATA",
+      "BAD_AUDIO",
+      "UNCLEAR_PHOTO",
+      "RATE_LIMITED",
+      "BAD_REQUEST",
+    ]),
+    message_hi: z.string(),
+    message_en: z.string(),
+  }),
+});
+export type ApiError = z.infer<typeof ApiErrorSchema>;
