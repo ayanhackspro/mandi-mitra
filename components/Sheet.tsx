@@ -1,17 +1,20 @@
 "use client";
 
 import { useEffect } from "react";
-import type { Lang, Vehicle, VehicleId, Village } from "@/lib/schemas";
+import type { Deduction, Lang, Vehicle, VehicleId, Village } from "@/lib/schemas";
 
 interface SheetProps {
   open: boolean;
   lang: Lang;
   villages: readonly Village[];
   vehicles: readonly Vehicle[];
+  deductions: readonly Deduction[];
   selectedVillage: string;
   selectedVehicle: VehicleId;
+  enabledDeductions: readonly string[];
   onSelectVillage: (id: string) => void;
   onSelectVehicle: (id: VehicleId) => void;
+  onToggleDeduction: (id: string) => void;
   onClose: () => void;
 }
 
@@ -20,10 +23,13 @@ export function Sheet({
   lang,
   villages,
   vehicles,
+  deductions,
   selectedVillage,
   selectedVehicle,
+  enabledDeductions,
   onSelectVillage,
   onSelectVehicle,
+  onToggleDeduction,
   onClose,
 }: SheetProps) {
   useEffect(() => {
@@ -117,6 +123,36 @@ export function Sheet({
                   >
                     {veh.capacity_qtl} {lang === "hi" ? "क्विंटल" : "qtl"}
                   </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="mt-5">
+          <p className="mb-2 text-[15px] font-bold text-mitti">
+            {lang === "hi"
+              ? "मंडी खर्च (वैकल्पिक — स्थानीय नियम जाँचें)"
+              : "Mandi deductions (optional — confirm local rules)"}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {deductions.map((d) => {
+              const active = enabledDeductions.includes(d.id);
+              const unitLabel =
+                d.mode === "per_qtl" ? `₹${d.value}` : `${d.value}%`;
+              return (
+                <button
+                  key={d.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => onToggleDeduction(d.id)}
+                  className={`min-h-[56px] rounded-[14px] border-[1.5px] px-3.5 text-[15px] font-semibold transition-transform duration-75 active:scale-[0.98] ${
+                    active
+                      ? "border-board bg-board text-chalk"
+                      : "border-rekha bg-khet text-ink"
+                  }`}
+                >
+                  {lang === "hi" ? d.name_hi : d.name_en} ({unitLabel})
                 </button>
               );
             })}

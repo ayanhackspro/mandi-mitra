@@ -5,11 +5,20 @@ import { RankQuerySchema } from "@/lib/schemas";
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
 
+  const rawDeductions = searchParams.get("deductions");
+  const deductions = rawDeductions
+    ? rawDeductions
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean)
+    : undefined;
+
   const parsed = RankQuerySchema.safeParse({
     crop: searchParams.get("crop") ?? undefined,
     qty: searchParams.get("qty") ?? undefined,
     village: searchParams.get("village") ?? undefined,
     vehicle: searchParams.get("vehicle") ?? undefined,
+    deductions,
   });
 
   if (!parsed.success) {

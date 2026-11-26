@@ -6,14 +6,14 @@ import type {
   AdviceResponse,
   Crop,
   CropId,
-  Lang,
+  Deduction,
   PricesResponse,
   RankResponse,
   Vehicle,
-  VehicleId,
   Village,
   VoiceResponse,
 } from "@/lib/schemas";
+import { saveUserSettings, useUserSettings } from "@/lib/settings";
 import { AdviceNote } from "./AdviceNote";
 import { Board } from "./Board";
 import { LedgerRow } from "./LedgerRow";
@@ -28,6 +28,7 @@ interface SellScreenProps {
   crops: readonly Crop[];
   villages: readonly Village[];
   vehicles: readonly Vehicle[];
+  deductions: readonly Deduction[];
 }
 
 export function SellScreen({
@@ -36,12 +37,20 @@ export function SellScreen({
   crops,
   villages,
   vehicles,
+  deductions,
 }: SellScreenProps) {
-  const [lang, setLang] = useState<Lang>("hi");
+  const settings = useUserSettings();
+  const lang = settings.lang;
+  const villageId = villages.some((v) => v.id === settings.village)
+    ? settings.village
+    : initialRank.village;
+  const vehicleId = vehicles.some((v) => v.id === settings.vehicle)
+    ? settings.vehicle
+    : initialRank.vehicle;
+  const enabledDeductions = settings.deductions;
+
   const [crop, setCrop] = useState<CropId>(initialRank.crop);
   const [qty, setQty] = useState<number>(initialRank.qty);
-  const [villageId, setVillageId] = useState<string>(initialRank.village);
-  const [vehicleId, setVehicleId] = useState<VehicleId>(initialRank.vehicle);
   const [rank, setRank] = useState<RankResponse>(initialRank);
   const [advice, setAdvice] = useState<AdviceResponse | null>(initialAdvice);
   const [selectedMandiId, setSelectedMandiId] = useState<string | null>(
@@ -76,7 +85,8 @@ export function SellScreen({
       return;
     }
 
-    const cacheKey = `mandi-mitra:rank:${crop}:${qty}:${villageId}:${vehicleId}`;
+    const deductionsKey = enabledDeductions.slice().sort().join(",");
+    const cacheKey = `mandi-mitra:rank:${crop}:${qty}:${villageId}:${vehicleId}:${deductionsKey}`;
     const controller = new AbortController();
     const timer = setTimeout(async () => {
       setIsLoading(true);
@@ -89,6 +99,9 @@ export function SellScreen({
           village: villageId,
           vehicle: vehicleId,
         });
+        if (deductionsKey) {
+          params.set("deductions", deductionsKey);
+        }
         const res = await fetch(`/api/rank?${params.toString()}`, {
           signal: controller.signal,
         });
@@ -142,7 +155,7 @@ export function SellScreen({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [crop, qty, villageId, vehicleId, lang]);
+  }, [crop, qty, villageId, vehicleId, enabledDeductions, lang]);
 
   const activeCrop = crops.find((c) => c.id === crop) ?? crops[0];
   const activeVillage =
@@ -213,7 +226,7 @@ export function SellScreen({
     }
 
     if (intent.intent === "change_language" && intent.lang) {
-      setLang(intent.lang);
+      saveUserSettings({ ...settings, lang: intent.lang });
       showNotice(
         intent.lang === "en" ? "Switched to English" : "हिंदी भाषा चुनी गई",
       );
@@ -286,7 +299,12 @@ export function SellScreen({
 
             <button
               type="button"
-              onClick={() => setLang((prev) => (prev === "hi" ? "en" : "hi"))}
+              onClick={() =>
+                saveUserSettings({
+                  ...settings,
+                  lang: lang === "hi" ? "en" : "hi",
+                })
+              }
               aria-label={
                 lang === "hi" ? "Switch to English" : "हिंदी में बदलें"
               }
@@ -439,6 +457,7 @@ export function SellScreen({
                 qty={rank.qty}
                 village={villageId}
                 vehicle={vehicleId}
+                deductions={enabledDeductions}
                 selected={selectedRow}
                 best={rank.best}
                 nearest={rank.nearest}
@@ -464,15 +483,23 @@ export function SellScreen({
         lang={lang}
         villages={villages}
         vehicles={vehicles}
+        deductions={deductions}
         selectedVillage={villageId}
         selectedVehicle={vehicleId}
+        enabledDeductions={enabledDeductions}
         onSelectVillage={(id) => {
-          setVillageId(id);
+          saveUserSettings({ ...settings, village: id });
           setSheetOpen(false);
         }}
         onSelectVehicle={(id) => {
-          setVehicleId(id);
+          saveUserSettings({ ...settings, vehicle: id });
           setSheetOpen(false);
+        }}
+        onToggleDeduction={(id) => {
+          const next = enabledDeductions.includes(id)
+            ? enabledDeductions.filter((x) => x !== id)
+            : [...enabledDeductions, id];
+          saveUserSettings({ ...settings, deductions: next });
         }}
         onClose={() => setSheetOpen(false)}
       />

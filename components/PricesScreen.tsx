@@ -2,13 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import { formatIstTimestamp, formatRupees, t } from "@/lib/i18n";
+import { saveUserSettings, useUserSettings } from "@/lib/settings";
 import type {
   AdviceResponse,
   AlertDirection,
   AlertItem,
   Crop,
   CropId,
-  Lang,
   Mandi,
   PricesResponse,
   VoiceResponse,
@@ -33,7 +33,8 @@ export function PricesScreen({
   crops,
   mandis,
 }: PricesScreenProps) {
-  const [lang, setLang] = useState<Lang>("hi");
+  const settings = useUserSettings();
+  const lang = settings.lang;
   const [crop, setCrop] = useState<CropId>(initialPrices.crop);
   const [mandiId, setMandiId] = useState<string>(initialPrices.mandi.id);
   const [prices, setPrices] = useState<PricesResponse>(initialPrices);
@@ -123,7 +124,7 @@ export function PricesScreen({
       return;
     }
     if (intent.intent === "change_language" && intent.lang) {
-      setLang(intent.lang);
+      saveUserSettings({ ...settings, lang: intent.lang });
       return;
     }
     if (intent.crop) setCrop(intent.crop);
@@ -201,7 +202,12 @@ export function PricesScreen({
             />
             <button
               type="button"
-              onClick={() => setLang((prev) => (prev === "hi" ? "en" : "hi"))}
+              onClick={() =>
+                saveUserSettings({
+                  ...settings,
+                  lang: lang === "hi" ? "en" : "hi",
+                })
+              }
               aria-label={
                 lang === "hi" ? "Switch to English" : "हिंदी में बदलें"
               }

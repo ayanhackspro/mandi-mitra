@@ -10,7 +10,7 @@ interface TabBarProps {
   active: NavTab;
   lang: Lang;
   variant: "mobile" | "desktop";
-  onNotice: (msg: string) => void;
+  onNotice?: (msg: string) => void;
 }
 
 function SellIcon() {
@@ -65,20 +65,12 @@ function CheckIcon() {
   );
 }
 
-export function TabBar({ active, lang, variant, onNotice }: TabBarProps) {
-  const items: { id: NavTab; href?: string; label: string; icon: React.ReactNode }[] = [
+export function TabBar({ active, lang, variant }: TabBarProps) {
+  const items: { id: NavTab; href: string; label: string; icon: React.ReactNode }[] = [
     { id: "sell", href: "/", label: t("tab.sell", lang), icon: <SellIcon /> },
     { id: "prices", href: "/prices", label: t("tab.prices", lang), icon: <PricesIcon /> },
-    { id: "check", label: t("tab.check", lang), icon: <CheckIcon /> },
+    { id: "check", href: "/check", label: t("tab.check", lang), icon: <CheckIcon /> },
   ];
-
-  const handleUpcoming = () => {
-    onNotice(
-      lang === "hi"
-        ? "माल जाँच (फोटो ग्रेड) अगले चरण में खुलेगी।"
-        : "Photo produce check opens in Phase 5.",
-    );
-  };
 
   if (variant === "desktop") {
     return (
@@ -88,34 +80,20 @@ export function TabBar({ active, lang, variant, onNotice }: TabBarProps) {
       >
         {items.map((item) => {
           const isCurrent = item.id === active;
-          const cls = `flex min-h-[56px] items-center gap-2 border-b-4 px-4 text-[16px] ${
-            isCurrent
-              ? "border-soya font-bold text-ink"
-              : "border-transparent font-medium text-mitti hover:text-ink"
-          }`;
-          if (item.href) {
-            return (
-              <Link
-                key={item.id}
-                href={item.href}
-                aria-current={isCurrent ? "page" : undefined}
-                className={cls}
-              >
-                {item.icon}
-                <span>{item.label}</span>
-              </Link>
-            );
-          }
           return (
-            <button
+            <Link
               key={item.id}
-              type="button"
-              onClick={handleUpcoming}
-              className={cls}
+              href={item.href}
+              aria-current={isCurrent ? "page" : undefined}
+              className={`flex min-h-[56px] items-center gap-2 border-b-4 px-4 text-[16px] ${
+                isCurrent
+                  ? "border-soya font-bold text-ink"
+                  : "border-transparent font-medium text-mitti hover:text-ink"
+              }`}
             >
               {item.icon}
               <span>{item.label}</span>
-            </button>
+            </Link>
           );
         })}
       </nav>
@@ -129,34 +107,20 @@ export function TabBar({ active, lang, variant, onNotice }: TabBarProps) {
     >
       {items.map((item) => {
         const isCurrent = item.id === active;
-        const cls = `flex h-full flex-col items-center justify-center gap-0.5 border-t-4 text-[15px] ${
-          isCurrent
-            ? "border-soya font-bold text-ink"
-            : "border-transparent font-medium text-mitti"
-        }`;
-        if (item.href) {
-          return (
-            <Link
-              key={item.id}
-              href={item.href}
-              aria-current={isCurrent ? "page" : undefined}
-              className={cls}
-            >
-              {item.icon}
-              <span>{item.label}</span>
-            </Link>
-          );
-        }
         return (
-          <button
+          <Link
             key={item.id}
-            type="button"
-            onClick={handleUpcoming}
-            className={cls}
+            href={item.href}
+            aria-current={isCurrent ? "page" : undefined}
+            className={`flex h-full flex-col items-center justify-center gap-0.5 border-t-4 text-[15px] ${
+              isCurrent
+                ? "border-soya font-bold text-ink"
+                : "border-transparent font-medium text-mitti"
+            }`}
           >
             {item.icon}
             <span>{item.label}</span>
-          </button>
+          </Link>
         );
       })}
     </nav>

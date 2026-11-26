@@ -6,6 +6,7 @@ import { getPricesSeries } from "@/lib/db/prices-service";
 import { getRankedMandis } from "@/lib/db/rank-service";
 import {
   SEED_CROPS,
+  SEED_DEDUCTIONS,
   SEED_VEHICLES,
   SEED_VILLAGES,
 } from "@/lib/db/seed";
@@ -64,6 +65,7 @@ async function SellLoader() {
       crops={SEED_CROPS}
       villages={SEED_VILLAGES}
       vehicles={SEED_VEHICLES}
+      deductions={SEED_DEDUCTIONS}
     />
   );
 }

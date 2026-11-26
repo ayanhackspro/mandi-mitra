@@ -74,6 +74,7 @@ export const RankQuerySchema = z.object({
   qty: z.coerce.number().finite().positive().max(5000),
   village: z.string().min(1).default("sanwer"),
   vehicle: VehicleIdSchema.default("trolley"),
+  deductions: z.array(z.string().min(1)).default([]),
 });
 export type RankQuery = z.infer<typeof RankQuerySchema>;
 
@@ -187,6 +188,7 @@ export const SlipQuerySchema = z.object({
   mandi: z.string().min(1).optional(),
   village: z.string().min(1).default("sanwer"),
   vehicle: VehicleIdSchema.default("trolley"),
+  deductions: z.array(z.string().min(1)).default([]),
   lang: LangSchema.default("hi"),
 });
 export type SlipQuery = z.infer<typeof SlipQuerySchema>;
@@ -275,3 +277,44 @@ export const AlertItemSchema = z.object({
   active: z.boolean(),
 });
 export type AlertItem = z.infer<typeof AlertItemSchema>;
+
+export const MoistureLevelSchema = z.enum(["low", "ok", "high"]);
+export const QualityLevelSchema = z.enum(["low", "medium", "high"]);
+export const GradeLetterSchema = z.enum(["A", "B", "C"]);
+export const RetakeReasonSchema = z.enum([
+  "blurry",
+  "dark",
+  "too_far",
+  "wrong_crop",
+]);
+
+export const PhotoGradeLlmSchema = z.object({
+  crop_match: z.boolean(),
+  moisture: MoistureLevelSchema,
+  broken: QualityLevelSchema,
+  foreign: QualityLevelSchema,
+  grade: GradeLetterSchema.nullable(),
+  confidence: z.number().min(0).max(1),
+  retake: z.boolean(),
+  retake_reason: RetakeReasonSchema.nullable().default(null),
+});
+export type PhotoGradeLlm = z.infer<typeof PhotoGradeLlmSchema>;
+
+export const GradeResponseSchema = z.object({
+  crop: CropIdSchema,
+  grade: GradeLetterSchema.nullable(),
+  indicators: z.object({
+    moisture: MoistureLevelSchema,
+    broken: QualityLevelSchema,
+    foreign: QualityLevelSchema,
+  }),
+  confidence: z.number().min(0).max(1),
+  retake: z.boolean(),
+  retake_reason: RetakeReasonSchema.nullable(),
+  crop_match: z.boolean(),
+  caveat_hi: z.string(),
+  caveat_en: z.string(),
+  as_of: z.string(),
+  is_demo: z.boolean(),
+});
+export type GradeResponse = z.infer<typeof GradeResponseSchema>;

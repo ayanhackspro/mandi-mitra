@@ -9,6 +9,7 @@ interface SlipProps {
   qty: number;
   village: string;
   vehicle: string;
+  deductions?: readonly string[];
   selected: RankedRow;
   best: RankedRow | null;
   nearest: RankedRow | null;
@@ -23,6 +24,7 @@ export function Slip({
   qty,
   village,
   vehicle,
+  deductions = [],
   selected,
   best,
   nearest,
@@ -83,14 +85,18 @@ export function Slip({
       .filter(Boolean)
       .join("\n");
 
-    const slipUrl = `/api/slip.png?${new URLSearchParams({
+    const slipParams = new URLSearchParams({
       crop: crop.id,
       qty: String(qty),
       mandi: selected.mandi.id,
       village,
       vehicle,
       lang,
-    }).toString()}`;
+    });
+    if (deductions.length > 0) {
+      slipParams.set("deductions", deductions.join(","));
+    }
+    const slipUrl = `/api/slip.png?${slipParams.toString()}`;
 
     try {
       let sharedFile = false;
@@ -201,6 +207,21 @@ export function Slip({
             {formatRupees(selected.freight_total)}
           </dd>
         </div>
+
+        {selected.deductions_per_qtl > 0 && (
+          <div className="flex items-baseline gap-2">
+            <dt className="shrink-0 text-mitti">
+              {lang === "hi" ? "मंडी कटौती" : "Mandi deductions"}
+            </dt>
+            <span
+              aria-hidden="true"
+              className="flex-1 border-b-2 border-dotted border-rekha"
+            />
+            <dd className="num shrink-0 text-[18px] text-laal">
+              −{formatRupees(selected.deductions_per_qtl)}
+            </dd>
+          </div>
+        )}
 
         <div className="flex items-baseline gap-2 border-t border-rekha pt-2.5">
           <dt className="shrink-0 font-bold text-ink">

@@ -22,8 +22,22 @@ function toIsoString(val: unknown): string {
   return new Date(String(val)).toISOString();
 }
 
+function applyDeductionOverrides(
+  deductions: readonly Deduction[],
+  enabledIds?: readonly string[],
+): Deduction[] {
+  if (!enabledIds || enabledIds.length === 0) {
+    return deductions.map((d) => ({ ...d }));
+  }
+  const set = new Set(enabledIds);
+  return deductions.map((d) => ({
+    ...d,
+    enabled: d.enabled || set.has(d.id),
+  }));
+}
+
 export async function getRankedMandis(
-  query: RankQuery,
+  query: Omit<RankQuery, "deductions"> & { deductions?: readonly string[] },
   now = new Date(),
 ): Promise<RankResponse | null> {
   const sql = getNeonSql();
@@ -107,7 +121,7 @@ export async function getRankedMandis(
           mandis,
           distances_km,
           prices,
-          deductions,
+          deductions: applyDeductionOverrides(deductions, query.deductions),
           now,
         });
       }
@@ -129,7 +143,7 @@ export async function getRankedMandis(
     mandis: SEED_MANDIS,
     distances_km: distances,
     prices: getDemoPrices(now),
-    deductions: SEED_DEDUCTIONS,
+    deductions: applyDeductionOverrides(SEED_DEDUCTIONS, query.deductions),
     now,
   });
 }

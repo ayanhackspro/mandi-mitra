@@ -35,12 +35,21 @@ async function loadFonts() {
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
+  const rawDeductions = searchParams.get("deductions");
+  const parsedDeductions = rawDeductions
+    ? rawDeductions
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean)
+    : undefined;
+
   const parsed = SlipQuerySchema.safeParse({
     crop: searchParams.get("crop") ?? undefined,
     qty: searchParams.get("qty") ?? undefined,
     mandi: searchParams.get("mandi") ?? undefined,
     village: searchParams.get("village") ?? undefined,
     vehicle: searchParams.get("vehicle") ?? undefined,
+    deductions: parsedDeductions,
     lang: searchParams.get("lang") ?? undefined,
   });
 
@@ -57,8 +66,8 @@ export async function GET(request: Request) {
     );
   }
 
-  const { crop, qty, mandi, village, vehicle, lang } = parsed.data;
-  const rank = await getRankedMandis({ crop, qty, village, vehicle });
+  const { crop, qty, mandi, village, vehicle, deductions, lang } = parsed.data;
+  const rank = await getRankedMandis({ crop, qty, village, vehicle, deductions });
   if (!rank || rank.rows.length === 0) {
     return NextResponse.json(
       {
