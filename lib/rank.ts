@@ -69,9 +69,24 @@ function pickLatestPriceForMandi(
     if (quote.mandi_id !== mandi_id || quote.crop_id !== crop) continue;
     const ts = Date.parse(quote.fetched_at);
     if (!Number.isFinite(ts)) continue;
-    if (ts > latestMs) {
+    if (!latest) {
       latest = quote;
       latestMs = ts;
+      continue;
+    }
+    const dateCmp = quote.price_date.localeCompare(latest.price_date);
+    if (dateCmp > 0) {
+      latest = quote;
+      latestMs = ts;
+    } else if (dateCmp === 0) {
+      // On the same date, always prefer live (is_demo=false) over demo data
+      if (latest.is_demo && !quote.is_demo) {
+        latest = quote;
+        latestMs = ts;
+      } else if (latest.is_demo === quote.is_demo && ts > latestMs) {
+        latest = quote;
+        latestMs = ts;
+      }
     }
   }
   return latest;

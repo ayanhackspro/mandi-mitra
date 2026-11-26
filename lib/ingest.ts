@@ -58,9 +58,25 @@ export function normalizeCropId(raw: unknown): CropId | null {
   const cleaned = raw.toLowerCase().trim();
   if (CROP_ALIASES[cleaned]) return CROP_ALIASES[cleaned];
 
+  // Exclude pulses that contain "gram" / "chana" but are not Desi Bengal Gram
+  if (
+    /red\s*gram|arhar|\btur\b|black\s*gram|\burd\b|\burad\b|green\s*gram|\bmoong\b|horse\s*gram|moth|kabuli|dollar/i.test(
+      cleaned,
+    )
+  ) {
+    return null;
+  }
+
   if (cleaned.includes("soy")) return "soy";
   if (cleaned.includes("wheat")) return "wheat";
-  if (cleaned.includes("gram") || cleaned.includes("chana")) return "gram";
+  if (
+    cleaned.includes("bengal gram") ||
+    cleaned === "gram" ||
+    cleaned === "chana" ||
+    /\bdesi\s*chana\b/i.test(cleaned)
+  ) {
+    return "gram";
+  }
   return null;
 }
 
@@ -118,6 +134,7 @@ export function normaliseExternalRecords(
   const fetchedAt = now.toISOString();
 
   const quotes: PriceQuote[] = [];
+  const seenKeys = new Set<string>();
   const errors: string[] = [];
   let skipped = 0;
 
@@ -132,13 +149,23 @@ export function normaliseExternalRecords(
 
     if (!mandiId || !cropId || modal === null || !priceDate) {
       skipped += 1;
-      if (!mandiId && (rec.mandi_id || rec.market)) {
-        // Ignore out-of-region mandis without cluttering errors unless price/crop failed
+      if (
+        (!mandiId && (rec.mandi_id || rec.market)) ||
+        (!cropId && (rec.crop_id || rec.commodity))
+      ) {
+        // Ignore out-of-region mandis or untracked commodities quietly
         return;
       }
       errors.push(`Row ${idx + 1}: invalid mandi, crop, date, or modal_price`);
       return;
     }
+
+    const dedupeKey = `${mandiId}:${cropId}:${priceDate}`;
+    if (seenKeys.has(dedupeKey)) {
+      skipped += 1;
+      return;
+    }
+    seenKeys.add(dedupeKey);
 
     const minPrice = parseIntegerRupees(rec.min_price_rs ?? rec.min_price);
     const maxPrice = parseIntegerRupees(rec.max_price_rs ?? rec.max_price);

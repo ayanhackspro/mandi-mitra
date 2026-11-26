@@ -21,6 +21,10 @@ describe("ingest normaliser", () => {
     expect(normalizeCropId("Soyabean")).toBe("soy");
     expect(normalizeCropId("Lokwan Wheat")).toBe("wheat");
     expect(normalizeCropId("Bengal Gram(Gram)(Whole)")).toBe("gram");
+    expect(normalizeCropId("Red gram/Arhar/Tur(whole)")).toBeNull();
+    expect(normalizeCropId("Black Gram(Urd Beans)(Whole)")).toBeNull();
+    expect(normalizeCropId("Green Gram(Moong)(Whole)")).toBeNull();
+    expect(normalizeCropId("Kabuli Chana(Chickpeas-White)")).toBeNull();
     expect(normalizeCropId("Onion")).toBeNull();
 
     expect(normalizePriceDate("26/11/2026", "2026-11-26")).toBe("2026-11-26");

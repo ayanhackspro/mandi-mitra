@@ -22,24 +22,35 @@ function isAuthorized(request: Request): boolean {
   return timingSafeEqual(a, b);
 }
 
+const MALWA_DISTRICTS = ["Indore", "Dewas", "Ujjain", "Mandsaur"] as const;
+
 async function fetchFromDataGov(apiKey: string): Promise<RawExternalPriceRecord[]> {
   const resourceId =
     process.env.DATA_GOV_RESOURCE_ID ?? DEFAULT_DATA_GOV_RESOURCE_ID;
-  const url = new URL(`https://api.data.gov.in/resource/${resourceId}`);
-  url.searchParams.set("api-key", apiKey);
-  url.searchParams.set("format", "json");
-  url.searchParams.set("limit", "100");
-  url.searchParams.set("filters[state]", "Madhya Pradesh");
 
-  const res = await fetch(url.toString(), {
-    headers: { Accept: "application/json" },
-    cache: "no-store",
-  });
-  if (!res.ok) {
-    throw new Error(`data.gov.in returned ${res.status}`);
-  }
-  const json = (await res.json()) as { records?: RawExternalPriceRecord[] };
-  return Array.isArray(json.records) ? json.records : [];
+  const responses = await Promise.all(
+    MALWA_DISTRICTS.map(async (district) => {
+      const url = new URL(`https://api.data.gov.in/resource/${resourceId}`);
+      url.searchParams.set("api-key", apiKey);
+      url.searchParams.set("format", "json");
+      url.searchParams.set("limit", "100");
+      url.searchParams.set("filters[state.keyword]", "Madhya Pradesh");
+      url.searchParams.set("filters[district]", district);
+
+      const res = await fetch(url.toString(), {
+        headers: { Accept: "application/json" },
+        cache: "no-store",
+        signal: AbortSignal.timeout(12_000),
+      });
+      if (!res.ok) {
+        throw new Error(`data.gov.in (${district}) returned ${res.status}`);
+      }
+      const json = (await res.json()) as { records?: RawExternalPriceRecord[] };
+      return Array.isArray(json.records) ? json.records : [];
+    }),
+  );
+
+  return responses.flat();
 }
 
 async function upsertPricesToNeon(quotes: readonly PriceQuote[]): Promise<number> {

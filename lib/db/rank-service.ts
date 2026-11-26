@@ -50,7 +50,7 @@ export async function getRankedMandis(
           sql`select mandi_id, road_km from distances where village_id = ${query.village}`,
           sql`select id, name_hi, name_en, capacity_qtl, base_cost_rs, per_km_rs, round_trip from vehicles where id = ${query.vehicle} limit 1`,
           sql`select id, name_hi, name_en, mode, value, enabled from deductions`,
-          sql`select mandi_id, crop_id, price_date::text as price_date, modal_price_rs, min_price_rs, max_price_rs, arrivals_qtl, source, is_demo, fetched_at from prices where crop_id = ${query.crop} order by fetched_at desc limit 50`,
+          sql`select mandi_id, crop_id, price_date::text as price_date, modal_price_rs, min_price_rs, max_price_rs, arrivals_qtl, source, is_demo, fetched_at from prices where crop_id = ${query.crop} order by price_date desc, is_demo asc, fetched_at desc limit 50`,
         ]);
 
       if (distanceRows.length === 0) {
