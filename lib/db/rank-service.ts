@@ -113,6 +113,13 @@ export async function getRankedMandis(
           fetched_at: toIsoString(p.fetched_at),
         }));
 
+        // When non-expired live quotes exist for this crop, rank using live data only
+        // so mandis without a live quote appear cleanly in `excluded` instead of mixing demo rows.
+        const freshLivePrices = prices.filter(
+          (p) => !p.is_demo && now.getTime() - Date.parse(p.fetched_at) <= 7 * 24 * 60 * 60 * 1000,
+        );
+        const effectivePrices = freshLivePrices.length > 0 ? freshLivePrices : prices;
+
         return rankMandis({
           crop: query.crop,
           qty: query.qty,
@@ -120,7 +127,7 @@ export async function getRankedMandis(
           vehicle,
           mandis,
           distances_km,
-          prices,
+          prices: effectivePrices,
           deductions: applyDeductionOverrides(deductions, query.deductions),
           now,
         });

@@ -7,7 +7,7 @@ import {
   type PhotoGradeLlm,
 } from "../schemas";
 
-const SYSTEM_PROMPT = `You look at one photo of harvested grain (soybean, wheat or gram) and estimate visible quality indicators for a farmer. This is an advisory estimate, not a lab test.
+const SYSTEM_PROMPT = `You look at one photo of harvested grain (soybean, wheat or maize) and estimate visible quality indicators for a farmer. This is an advisory estimate, not a lab test.
 
 Return JSON only: {"crop_match":bool,"moisture":"low|ok|high","broken":"low|medium|high","foreign":"low|medium|high","grade":"A|B|C"|null,"confidence":0..1,"retake":bool,"retake_reason":null|"blurry"|"dark"|"too_far"|"wrong_crop"}
 

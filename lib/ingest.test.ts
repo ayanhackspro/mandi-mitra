@@ -20,11 +20,11 @@ describe("ingest normaliser", () => {
   it("maps commodity names and parses DD/MM/YYYY dates and integer rupees", () => {
     expect(normalizeCropId("Soyabean")).toBe("soy");
     expect(normalizeCropId("Lokwan Wheat")).toBe("wheat");
-    expect(normalizeCropId("Bengal Gram(Gram)(Whole)")).toBe("gram");
+    expect(normalizeCropId("Maize")).toBe("maize");
+    expect(normalizeCropId("Makka")).toBe("maize");
+    expect(normalizeCropId("Sweet Corn")).toBeNull();
+    expect(normalizeCropId("Bengal Gram(Gram)(Whole)")).toBeNull();
     expect(normalizeCropId("Red gram/Arhar/Tur(whole)")).toBeNull();
-    expect(normalizeCropId("Black Gram(Urd Beans)(Whole)")).toBeNull();
-    expect(normalizeCropId("Green Gram(Moong)(Whole)")).toBeNull();
-    expect(normalizeCropId("Kabuli Chana(Chickpeas-White)")).toBeNull();
     expect(normalizeCropId("Onion")).toBeNull();
 
     expect(normalizePriceDate("26/11/2026", "2026-11-26")).toBe("2026-11-26");
@@ -58,7 +58,7 @@ describe("ingest normaliser", () => {
         },
         {
           market: "Dewas",
-          commodity: "Gram",
+          commodity: "Maize",
           arrival_date: "26/11/2026",
           modal_price: "0",
         },

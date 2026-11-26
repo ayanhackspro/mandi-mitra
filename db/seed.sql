@@ -15,7 +15,7 @@ on conflict (id) do update set
 insert into crops (id, name_hi, name_en, unit) values
   ('soy', 'सोयाबीन', 'Soybean', 'quintal'),
   ('wheat', 'गेहूँ', 'Wheat', 'quintal'),
-  ('gram', 'चना', 'Gram', 'quintal')
+  ('maize', 'मक्का', 'Maize', 'quintal')
 on conflict (id) do update set
   name_hi = excluded.name_hi,
   name_en = excluded.name_en,
@@ -79,7 +79,7 @@ base_prices as (
   select * from (values
     ('sanwer', 0, 'soy', 4720), ('indore', 1, 'soy', 4810), ('dewas', 2, 'soy', 4838), ('ujjain', 3, 'soy', 4870), ('mandsaur', 4, 'soy', 5010),
     ('sanwer', 0, 'wheat', 2560), ('indore', 1, 'wheat', 2635), ('dewas', 2, 'wheat', 2690), ('ujjain', 3, 'wheat', 2660), ('mandsaur', 4, 'wheat', 2740),
-    ('sanwer', 0, 'gram', 5740), ('indore', 1, 'gram', 5855), ('dewas', 2, 'gram', 5810), ('ujjain', 3, 'gram', 5875), ('mandsaur', 4, 'gram', 5970)
+    ('sanwer', 0, 'maize', 2660), ('indore', 1, 'maize', 2741), ('dewas', 2, 'maize', 2700), ('ujjain', 3, 'maize', 2715), ('mandsaur', 4, 'maize', 2890)
   ) as v(mandi_id, mandi_idx, crop_id, base_rs)
 ),
 calc as (

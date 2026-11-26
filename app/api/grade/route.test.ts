@@ -49,7 +49,7 @@ describe("POST /api/grade", () => {
   it("returns 429 RATE_LIMITED after 20 requests", async () => {
     for (let i = 0; i < 20; i++) {
       const form = new FormData();
-      form.append("crop", "gram");
+      form.append("crop", "maize");
       form.append(
         "image",
         new File([new Uint8Array(1024)], "sample.png", { type: "image/png" }),
@@ -65,7 +65,7 @@ describe("POST /api/grade", () => {
     }
 
     const blockedForm = new FormData();
-    blockedForm.append("crop", "gram");
+    blockedForm.append("crop", "maize");
     blockedForm.append(
       "image",
       new File([new Uint8Array(1024)], "sample.png", { type: "image/png" }),

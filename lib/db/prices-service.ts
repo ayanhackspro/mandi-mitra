@@ -108,6 +108,11 @@ export async function getPricesSeries(
   }
 
   const cropQuotes = allQuotes.filter((q) => q.crop_id === query.crop);
+  const freshLiveCropQuotes = cropQuotes.filter(
+    (q) => !q.is_demo && now.getTime() - Date.parse(q.fetched_at) <= 7 * 24 * 60 * 60 * 1000,
+  );
+  const todayQuotePool = freshLiveCropQuotes.length > 0 ? freshLiveCropQuotes : cropQuotes;
+
   const mandiQuotes = dedupeByDatePreferLive(
     cropQuotes.filter((q) => q.mandi_id === targetMandi.id),
   ).slice(-query.days);
@@ -123,7 +128,7 @@ export async function getPricesSeries(
 
   for (const mandi of mandis) {
     const mSeries = dedupeByDatePreferLive(
-      cropQuotes.filter((q) => q.mandi_id === mandi.id),
+      todayQuotePool.filter((q) => q.mandi_id === mandi.id),
     );
     if (mSeries.length === 0) continue;
     const latest = mSeries[mSeries.length - 1];

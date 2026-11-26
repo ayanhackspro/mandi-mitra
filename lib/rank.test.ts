@@ -49,7 +49,7 @@ const DISABLED_DEDUCTIONS: Deduction[] = [
 
 function makeQuote(
   mandi_id: string,
-  crop_id: "soy" | "wheat" | "gram",
+  crop_id: "soy" | "wheat" | "maize",
   modal_price_rs: number,
   fetched_at = FETCHED_FRESH,
 ): PriceQuote {
@@ -166,17 +166,17 @@ describe("mandi ranking", () => {
     expect(res.best?.total).toBe(25540);
   });
 
-  it("ranks gram over several trips (75 qtl, 3 trolley trips)", () => {
+  it("ranks maize over several trips (75 qtl, 3 trolley trips)", () => {
     const prices: PriceQuote[] = [
-      makeQuote("sanwer", "gram", 5750),   // freight/qtl = 3*556/75 = 22.24 => net 5727.76 -> 5728
-      makeQuote("indore", "gram", 5840),   // freight/qtl = 3*1232/75 = 49.28 => net 5790.72 -> 5791
-      makeQuote("dewas", "gram", 5810),    // freight/qtl = 3*1440/75 = 57.6 => net 5752.4 -> 5752
-      makeQuote("ujjain", "gram", 5860),   // freight/qtl = 3*1336/75 = 53.44 => net 5806.56 -> 5807
-      makeQuote("mandsaur", "gram", 5960), // freight/qtl = 3*4690/75 = 187.6 => net 5772.4 -> 5772
+      makeQuote("sanwer", "maize", 2660),   // freight/qtl = 3*556/75 = 22.24 => net 2637.76 -> 2638
+      makeQuote("indore", "maize", 2760),   // freight/qtl = 3*1232/75 = 49.28 => net 2710.72 -> 2711
+      makeQuote("dewas", "maize", 2700),    // freight/qtl = 3*1440/75 = 57.6 => net 2642.4 -> 2642
+      makeQuote("ujjain", "maize", 2715),   // freight/qtl = 3*1336/75 = 53.44 => net 2661.56 -> 2662
+      makeQuote("mandsaur", "maize", 2890), // freight/qtl = 3*4690/75 = 187.6 => net 2702.4 -> 2702
     ];
 
     const res = rankMandis({
-      crop: "gram",
+      crop: "maize",
       qty: 75,
       village: "sanwer",
       vehicle: TROLLEY,
@@ -188,14 +188,14 @@ describe("mandi ranking", () => {
     });
 
     expect(res.rows.map((r) => r.mandi.id)).toEqual([
-      "ujjain",
       "indore",
       "mandsaur",
+      "ujjain",
       "dewas",
       "sanwer",
     ]);
     expect(res.best?.trips).toBe(3);
-    expect(res.best?.net_per_qtl).toBe(5807);
+    expect(res.best?.net_per_qtl).toBe(2711);
   });
 
   it("breaks tied net prices by shorter road distance", () => {

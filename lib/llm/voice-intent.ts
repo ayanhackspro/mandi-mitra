@@ -10,7 +10,7 @@ import {
 const SYSTEM_PROMPT = `You parse short Hindi, Hinglish or English speech transcripts from farmers into one JSON object. Output JSON only, no prose.
 
 Intents: sell_query {crop, qty_qtl}, price_query {crop, mandi?}, set_alert {crop, mandi?, target_rs, direction}, change_language {lang}, unknown.
-Crops: soy (सोयाबीन), wheat (गेहूँ), gram (चना). Mandis: sanwer, indore, dewas, ujjain, mandsaur.
+Crops: soy (सोयाबीन), wheat (गेहूँ), maize (मक्का). Mandis: sanwer, indore, dewas, ujjain, mandsaur.
 
 Rules:
 1. Convert number words: "डेढ़ सौ" 150, "दो सौ" 200, "चालीस" 40, "पचास क्विंटल" 50. Units: quintal only; if "टन" or "kg" appears, convert (1 ton = 10 quintal, 100 kg = 1 quintal).
@@ -74,7 +74,7 @@ function toAsciiDigits(text: string): string {
 function detectCrop(text: string): CropId | null {
   if (/सोयाबीन|सोया|soyabean|soybean|\bsoy\b|soya/i.test(text)) return "soy";
   if (/गेहूँ|गेहूं|गेंहू|गेंहूँ|wheat|gehu|gehun/i.test(text)) return "wheat";
-  if (/चना|चने|gram|chana/i.test(text)) return "gram";
+  if (/मक्का|मकई|भुट्टा|maize|makka|corn/i.test(text)) return "maize";
   return null;
 }
 

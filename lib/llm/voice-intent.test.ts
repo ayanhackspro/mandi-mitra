@@ -20,7 +20,7 @@ describe("voice intent parser", () => {
 
   it("normalises compound Hindi number words (डेढ़ सौ, दो सौ) and ton/kg units", () => {
     expect(parseVoiceTranscriptFallback("डेढ़ सौ क्विंटल गेहूँ").qty_qtl).toBe(150);
-    expect(parseVoiceTranscriptFallback("दो सौ क्विंटल चना").qty_qtl).toBe(200);
+    expect(parseVoiceTranscriptFallback("दो सौ क्विंटल मक्का").qty_qtl).toBe(200);
     expect(parseVoiceTranscriptFallback("2 ton soybean sell").qty_qtl).toBe(20);
     expect(parseVoiceTranscriptFallback("500 kg wheat").qty_qtl).toBe(5);
   });
@@ -34,10 +34,10 @@ describe("voice intent parser", () => {
   });
 
   it("parses set_alert with default at_or_above direction", () => {
-    const res = parseVoiceTranscriptFallback("चना 5600 पर बताना");
+    const res = parseVoiceTranscriptFallback("मक्का 2700 पर बताना");
     expect(res.intent).toBe("set_alert");
-    expect(res.crop).toBe("gram");
-    expect(res.target_rs).toBe(5600);
+    expect(res.crop).toBe("maize");
+    expect(res.target_rs).toBe(2700);
     expect(res.direction).toBe("at_or_above");
     expect(res.missing).toEqual([]);
   });

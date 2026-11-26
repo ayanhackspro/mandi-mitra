@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const CropIdSchema = z.enum(["soy", "wheat", "gram"]);
+export const CropIdSchema = z.enum(["soy", "wheat", "maize"]);
 export type CropId = z.infer<typeof CropIdSchema>;
 
 export const VehicleIdSchema = z.enum(["trolley", "pickup", "truck"]);

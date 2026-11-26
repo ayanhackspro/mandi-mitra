@@ -10,8 +10,8 @@ describe("hold/sell backtest on 30-day Malwa series (09_test_and_eval.md)", () =
       .filter((q) => q.mandi_id === "ujjain" && q.crop_id === "soy")
       .map((q) => q.modal_price_rs);
 
-    const ujjainGram = history
-      .filter((q) => q.mandi_id === "ujjain" && q.crop_id === "gram")
+    const ujjainMaize = history
+      .filter((q) => q.mandi_id === "ujjain" && q.crop_id === "maize")
       .map((q) => q.modal_price_rs);
 
     const soyWindow = ujjainSoy.slice(0, 23);
@@ -20,8 +20,8 @@ describe("hold/sell backtest on 30-day Malwa series (09_test_and_eval.md)", () =
     expect(soySignal.verdict).toBe("hold");
     expect(soyForwardDelta).toBeGreaterThan(0);
 
-    const gramWindow = ujjainGram.slice(16, 29);
-    const gramSignal = computeAdviceSignal(gramWindow);
-    expect(gramSignal.verdict).toBe("sell");
+    const maizeWindow = ujjainMaize.slice(16, 29);
+    const maizeSignal = computeAdviceSignal(maizeWindow);
+    expect(maizeSignal.verdict).toBe("sell");
   });
 });

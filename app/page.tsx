@@ -11,13 +11,13 @@ import type { CropId, RankResponse } from "@/lib/schemas";
 
 async function HomeLoader() {
   await connection();
-  const [soy, wheat, gram] = await Promise.all([
+  const [soy, wheat, maize] = await Promise.all([
     getRankedMandis({ crop: "soy", qty: 40, village: "sanwer", vehicle: "trolley" }),
     getRankedMandis({ crop: "wheat", qty: 40, village: "sanwer", vehicle: "trolley" }),
-    getRankedMandis({ crop: "gram", qty: 40, village: "sanwer", vehicle: "trolley" }),
+    getRankedMandis({ crop: "maize", qty: 40, village: "sanwer", vehicle: "trolley" }),
   ]);
 
-  if (!soy || !wheat || !gram) {
+  if (!soy || !wheat || !maize) {
     return (
       <main className="mx-auto max-w-2xl p-4">
         <p className="text-ink">आज के भाव अभी उपलब्ध नहीं हैं।</p>
@@ -28,7 +28,7 @@ async function HomeLoader() {
   const snapshots: Record<CropId, RankResponse> = {
     soy,
     wheat,
-    gram,
+    maize,
   };
 
   return (

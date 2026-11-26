@@ -20,7 +20,7 @@ export const SEED_MANDIS: readonly Mandi[] = [
 export const SEED_CROPS: readonly Crop[] = [
   { id: "soy", name_hi: "सोयाबीन", name_en: "Soybean", unit: "quintal" },
   { id: "wheat", name_hi: "गेहूँ", name_en: "Wheat", unit: "quintal" },
-  { id: "gram", name_hi: "चना", name_en: "Gram", unit: "quintal" },
+  { id: "maize", name_hi: "मक्का", name_en: "Maize", unit: "quintal" },
 ];
 
 export const SEED_VILLAGES: readonly Village[] = [
@@ -111,12 +111,12 @@ const DEMO_PRICES_RS: Readonly<Record<CropId, Readonly<Record<string, number>>>>
     ujjain: 2660,
     mandsaur: 2740,
   },
-  gram: {
-    sanwer: 5740,
-    indore: 5855,
-    dewas: 5810,
-    ujjain: 5875,
-    mandsaur: 5970,
+  maize: {
+    sanwer: 2660,
+    indore: 2741,
+    dewas: 2700,
+    ujjain: 2715,
+    mandsaur: 2890,
   },
 };
 
@@ -171,7 +171,7 @@ function getHistoricalOffset(cropId: CropId, mandiIndex: number, daysAgo: number
     // Mostly steady (+/- ~0.4% -> 'steady')
     return wave * 5;
   }
-  // Gram: recent dip (~-84 Rs/qtl over 7 days -> <= -1.0% -> 'sell')
+  // Maize: recent dip (~-84 Rs/qtl over 7 days -> <= -1.0% -> 'sell')
   return Math.round(Math.min(daysAgo, 14) * 12) + wave * 6;
 }
 

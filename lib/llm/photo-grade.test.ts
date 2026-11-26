@@ -44,7 +44,7 @@ describe("photo grade normalisation", () => {
 
   it("returns retake for tiny/dark fallback images and Grade B for valid samples", () => {
     const tiny = new Uint8Array(120);
-    const darkRes = buildFallbackPhotoGrade(tiny, "gram");
+    const darkRes = buildFallbackPhotoGrade(tiny, "maize");
     expect(darkRes.retake).toBe(true);
     expect(darkRes.retake_reason).toBe("dark");
     expect(darkRes.grade).toBeNull();

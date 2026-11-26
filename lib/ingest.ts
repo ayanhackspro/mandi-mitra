@@ -31,10 +31,9 @@ const CROP_ALIASES: Record<string, CropId> = {
   soya: "soy",
   wheat: "wheat",
   gehun: "wheat",
-  gram: "gram",
-  chana: "gram",
-  "bengal gram": "gram",
-  "bengal gram(gram)(whole)": "gram",
+  maize: "maize",
+  makka: "maize",
+  corn: "maize",
 };
 
 export function normalizeMandiId(raw: unknown): string | null {
@@ -58,24 +57,13 @@ export function normalizeCropId(raw: unknown): CropId | null {
   const cleaned = raw.toLowerCase().trim();
   if (CROP_ALIASES[cleaned]) return CROP_ALIASES[cleaned];
 
-  // Exclude pulses that contain "gram" / "chana" but are not Desi Bengal Gram
-  if (
-    /red\s*gram|arhar|\btur\b|black\s*gram|\burd\b|\burad\b|green\s*gram|\bmoong\b|horse\s*gram|moth|kabuli|dollar/i.test(
-      cleaned,
-    )
-  ) {
+  if (cleaned.includes("sweet corn") || cleaned.includes("baby corn")) {
     return null;
   }
-
   if (cleaned.includes("soy")) return "soy";
   if (cleaned.includes("wheat")) return "wheat";
-  if (
-    cleaned.includes("bengal gram") ||
-    cleaned === "gram" ||
-    cleaned === "chana" ||
-    /\bdesi\s*chana\b/i.test(cleaned)
-  ) {
-    return "gram";
+  if (cleaned.includes("maize") || cleaned.includes("makka") || /\bcorn\b/.test(cleaned)) {
+    return "maize";
   }
   return null;
 }
